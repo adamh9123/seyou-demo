@@ -1,1708 +1,1879 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>SeYou — Interactief Prototype</title>
+  <title>SeYou — Preventieve Welzijnsmonitor voor Scholen (Demo)</title>
+  <link rel="icon" type="image/png" href="seyou-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F3EB;
-      --surface: #FFFFFF;
-      --surface-soft: #F3F7F5;
-      --primary: #16685E;
-      --primary-dark: #0F4B44;
-      --primary-soft: #E6F2EE;
+      --bg-canvas: #F6F2EA;
+      --bg-alt: #EDF3F1;
+      --card: #FFFFFF;
+      --surface-inset: #F7F4EE;
+      --petrol: #16685E;
+      --petrol-dark: #0F4B44;
+      --petrol-soft: rgba(22, 104, 94, 0.10);
       --coral: #E77E68;
-      --coral-dark: #D36751;
-      --coral-soft: #FCEBE7;
+      --coral-dark: #D0634D;
+      --coral-soft: rgba(231, 126, 104, 0.14);
       --rose: #B44B62;
-      --rose-soft: #FBECEF;
-      --amber: #D99B26;
-      --amber-soft: #FDF4E4;
-      --mint: #4CA488;
-      --mint-soft: #E8F3EE;
-      --ink: #172E2D;
+      --rose-soft: rgba(180, 75, 98, 0.12);
+      --sage-ok: #2B7A67;
+      --sage-ok-soft: rgba(43, 122, 103, 0.12);
+      --amber: #C48A34;
+      --amber-soft: rgba(196, 138, 52, 0.14);
+      --ink: #172B2A;
       --muted: #5C6E6B;
-      --border: #E0E6E2;
-      --radius: 20px;
-      --radius-sm: 14px;
-      --shadow: 0 10px 30px rgba(22, 60, 54, 0.07);
-      --accent-secondary: #E77E68;
-      --accent-secondary-soft: #FCEBE7;
+      --muted-light: #82908D;
+      --hairline: rgba(22, 104, 94, 0.12);
+      --card-ring: linear-gradient(150deg, rgba(22, 104, 94, 0.22), rgba(22, 104, 94, 0.06) 52%, rgba(231, 126, 104, 0.24));
+      --hero-ring: linear-gradient(145deg, rgba(231, 126, 104, 0.42), rgba(22, 104, 94, 0.20) 55%, rgba(22, 104, 94, 0.32));
+      --shadow-card: 0 18px 44px -18px rgba(22, 104, 94, 0.18), 0 4px 14px -6px rgba(22, 104, 94, 0.08);
+      --shadow-hero: 0 24px 54px -18px rgba(22, 104, 94, 0.24), 0 10px 26px -12px rgba(231, 126, 104, 0.22);
+      --shadow-float: 0 14px 36px -12px rgba(15, 75, 68, 0.20);
+      --shadow-dialog: 0 30px 70px -20px rgba(15, 75, 68, 0.34);
+      --radius-card: 28px;
+      --radius-inset: 18px;
+      --radius-ctrl: 12px;
+      --font-head: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' opacity='.35' filter='url(%23grain)'/%3E%3C/svg%3E");
     }
 
-    body.mode-vo {
-      --bg: #F4F5F6;
-      --primary: #11524A;
-      --primary-dark: #0B3832;
-      --primary-soft: #E4EFEA;
-      --radius: 15px;
-      --radius-sm: 11px;
-      --accent-secondary: #B44B62;
-      --accent-secondary-soft: #FBECEF;
+    html[data-level="vo"],
+    body[data-level="vo"] {
+      --bg-canvas: #EEF4F2;
+      --surface-inset: #EFF5F3;
+      --card-ring: linear-gradient(150deg, rgba(22, 104, 94, 0.24), rgba(22, 104, 94, 0.06) 50%, rgba(180, 75, 98, 0.24));
+      --hero-ring: linear-gradient(145deg, rgba(22, 104, 94, 0.34), rgba(180, 75, 98, 0.24) 55%, rgba(231, 126, 104, 0.30));
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Avenir Next', 'Helvetica Neue', sans-serif;
-      background: var(--bg);
+      min-height: 100%;
+      background-color: var(--bg-canvas);
       color: var(--ink);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 86px;
-      transition: background-color 0.25s ease;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
     }
 
-    h1, h2, h3, h4, .display {
-      font-family: 'Plus Jakarta Sans', 'Avenir Next', -apple-system, BlinkMacSystemFont, sans-serif;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+    h1, h2, h3, h4, .font-head, .kpi-val, .brand-name {
+      font-family: var(--font-head);
+      letter-spacing: -0.015em;
     }
 
-    button {
-      font-family: inherit;
-      border: none;
-      background: none;
-      cursor: pointer;
-      color: inherit;
+    .tabular {
+      font-variant-numeric: tabular-nums lining-nums;
     }
 
-    /* TOP BAR */
-    .topbar {
+    /* ============ HYSIO SERENE AMBIENT STAGE ============ */
+    .serene-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .serene-stage::before {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(closest-side, rgba(231, 126, 104, 0.22), transparent 72%) 6% 4% / 58% 54% no-repeat,
+        radial-gradient(closest-side, rgba(22, 104, 94, 0.16), transparent 72%) 96% 8% / 62% 58% no-repeat,
+        radial-gradient(closest-side, rgba(230, 194, 134, 0.18), transparent 72%) 12% 94% / 54% 50% no-repeat,
+        radial-gradient(closest-side, rgba(64, 150, 136, 0.14), transparent 72%) 92% 90% / 56% 52% no-repeat;
+      transition: opacity 0.4s ease;
+    }
+
+    body[data-level="vo"] .serene-stage::before {
+      background:
+        radial-gradient(closest-side, rgba(180, 75, 98, 0.17), transparent 72%) 8% 6% / 56% 52% no-repeat,
+        radial-gradient(closest-side, rgba(22, 104, 94, 0.20), transparent 72%) 95% 8% / 64% 60% no-repeat,
+        radial-gradient(closest-side, rgba(231, 126, 104, 0.14), transparent 72%) 14% 92% / 50% 48% no-repeat,
+        radial-gradient(closest-side, rgba(92, 165, 152, 0.14), transparent 72%) 90% 90% / 54% 52% no-repeat;
+    }
+
+    .serene-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--grain-url);
+      background-size: 180px 180px;
+      opacity: 0.14;
+    }
+
+    /* ============ FLOATING GLASS HEADER ============ */
+    .topbar-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 0;
     }
-    .topbar-inner {
-      max-width: 1040px;
+
+    .topbar {
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 10px 16px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(22, 104, 94, 0.14);
+      border-radius: 20px;
+      box-shadow: var(--shadow-float);
     }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      min-width: 0;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--primary);
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(22, 104, 94, 0.24);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--petrol-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-accent {
+      color: var(--coral-dark);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Desktop navigation with Serene short active underline */
+    .nav-desktop {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      position: relative;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-ctrl);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--petrol-dark);
+      background: rgba(22, 104, 94, 0.06);
+    }
+
+    .nav-btn.active {
+      color: var(--petrol-dark);
+      font-weight: 700;
+      background: rgba(22, 104, 94, 0.08);
+    }
+
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--coral);
+    }
+
+    /* PO / VO Segmented Control */
+    .level-switch {
+      display: inline-flex;
+      background: var(--surface-inset);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .level-btn.active[data-lv="po"] {
+      background: var(--petrol);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 104, 94, 0.28);
+    }
+
+    .level-btn.active[data-lv="vo"] {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(180, 75, 98, 0.28);
+    }
+
+    /* ============ MAIN CONTAINER & SERENE CARDS ============ */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 22px 16px 110px;
+    }
+
+    .card {
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        var(--card-ring) border-box;
+      border: 2px solid transparent;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+
+    .card-featured {
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        var(--hero-ring) border-box;
+      box-shadow: var(--shadow-hero);
+    }
+
+    .inset-box {
+      background: var(--surface-inset);
+      border-radius: var(--radius-inset);
+      padding: 16px 18px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-dark);
+      margin-bottom: 6px;
+    }
+
+    body[data-level="vo"] .kicker {
+      color: var(--rose);
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    .card-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 64ch;
+    }
+
+    /* Welcome card for Marit */
+    .welcome-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+
+    .welcome-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px -8px rgba(22, 104, 94, 0.34);
+    }
+
+    .welcome-body { flex: 1; min-width: 0; }
+
+    .welcome-body h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--petrol-dark);
+    }
+
+    .welcome-body p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .welcome-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    /* Pill / Control Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-ctrl);
+      border: 1.5px solid transparent;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--petrol);
+      color: #fff;
+      box-shadow: 0 8px 20px -8px rgba(22, 104, 94, 0.55);
+    }
+
+    .btn-primary:hover { background: var(--petrol-dark); }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 8px 20px -8px rgba(208, 99, 77, 0.50);
+    }
+
+    .btn-coral:hover { background: var(--coral-dark); }
+
+    .btn-ghost {
+      background: var(--surface-inset);
+      color: var(--petrol-dark);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(22, 104, 94, 0.11);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--hairline);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--petrol);
+      background: rgba(22, 104, 94, 0.04);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    /* ============ TAB 1: LEERLING CHECK-IN ============ */
+    .checkin-shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .checkin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-dots {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(22, 104, 94, 0.14);
+      transition: all 0.25s ease;
+    }
+
+    .step-dot.active {
+      width: 44px;
+      background: var(--coral);
+    }
+
+    .step-dot.done {
+      background: var(--petrol);
+    }
+
+    .privacy-trigger {
+      appearance: none;
+      background: var(--surface-inset);
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 13px;
+      min-height: 36px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--petrol-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .privacy-trigger:hover { background: var(--petrol-soft); }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+
+    .mood-card {
+      appearance: none;
+      background: var(--surface-inset);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 18px 16px;
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mood-card:hover {
+      background: #fff;
+      border-color: rgba(22, 104, 94, 0.35);
+      box-shadow: 0 10px 24px -12px rgba(22, 104, 94, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .mood-card.vo-mode {
+      justify-content: center;
+      text-align: center;
+      min-height: 70px;
+    }
+
+    .mood-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      background: #fff;
+      box-shadow: 0 4px 10px -4px rgba(22, 104, 94, 0.18);
     }
-    .wordmark {
-      font-family: 'Plus Jakarta Sans', 'Avenir Next', sans-serif;
-      font-size: 21px;
+
+    .mood-label {
+      font-family: var(--font-head);
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.04em;
-    }
-    .wordmark .se { color: var(--coral); }
-    .wordmark .you { color: var(--primary); }
-    .proto-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 3px 9px;
-      border-radius: 999px;
+      color: var(--ink);
+      display: block;
     }
 
-    .level-switch {
-      display: inline-flex;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      gap: 2px;
-    }
-    .level-btn {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      color: var(--muted);
-      min-height: 32px;
-    }
-    .level-btn.active {
-      background: var(--primary);
-      color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(22, 104, 94, 0.25);
-    }
-
-    /* DESKTOP NAV */
-    .desktop-nav {
-      display: none;
-      max-width: 1040px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      gap: 8px;
-    }
-    @media (min-width: 768px) {
-      body { padding-bottom: 40px; }
-      .desktop-nav { display: flex; }
-      .mobile-nav { display: none !important; }
-    }
-    .dnav-btn {
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .dnav-btn.active {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
-    }
-
-    /* MOBILE BOTTOM TAB BAR */
-    .mobile-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    }
-    .mnav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px 4px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      min-height: 48px;
-    }
-    .mnav-btn.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    /* MAIN CONTAINER */
-    .main {
-      max-width: 1040px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-    }
-    .view { display: none; }
-    .view.active { display: block; }
-
-    /* CARDS & LAYOUT */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--coral-dark);
-      margin-bottom: 4px;
-    }
-    body.mode-vo .eyebrow { color: var(--rose); }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .pill.coral { background: var(--coral-soft); color: #B44835; }
-    .pill.rose { background: var(--rose-soft); color: var(--rose); }
-    .pill.amber { background: var(--amber-soft); color: #9A670E; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 768px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-    }
-
-    /* CHECK-IN WIZARD */
-    .checkin-shell {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-    .school-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      margin-bottom: 12px;
-    }
-    .info-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .mood-hint {
       font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 7px 12px;
-      border-radius: 999px;
-      min-height: 36px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
     }
-    .progress-wrap {
+
+    .skip-row {
+      margin-top: 8px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
-    }
-    .progress-track {
-      flex: 1;
-      height: 7px;
-      background: var(--primary-soft);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--coral);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-    .step-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .q-title {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .q-sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 16px;
     }
 
-    /* 4-STEP MOOD GRID */
-    .mood-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 560px) {
-      .mood-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .mood-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 16px 10px;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--border);
-      background: var(--surface);
-      min-height: 92px;
-      font-weight: 700;
-      font-size: 14px;
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
-    }
-    body.mode-vo .mood-btn {
-      min-height: 68px;
-      padding: 14px 12px;
-    }
-    .mood-btn:active { transform: scale(0.98); }
-    .mood-btn[data-mood="great"] { background: #E9F4EF; border-color: #C7E3D7; color: #16685E; }
-    .mood-btn[data-mood="good"] { background: #F1F8F5; border-color: #D2E8DE; color: #2D7A62; }
-    .mood-btn[data-mood="meh"] { background: #FDF4E4; border-color: #F2DBAD; color: #9A670E; }
-    .mood-btn[data-mood="bad"] { background: #FCEBE7; border-color: #F3C7BD; color: #B44835; }
-    .mood-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
-
-    .skip-link {
-      width: 100%;
-      padding: 11px;
-      border-radius: var(--radius-sm);
-      border: 1px dashed var(--border);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      min-height: 44px;
-    }
-    .skip-link:hover { background: var(--surface-soft); color: var(--ink); }
-
-    /* CHIPS & ROLE OPTIONS */
-    .chip-grid {
+    .chip-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin: 16px 0;
     }
+
     .chip {
-      padding: 10px 14px;
+      appearance: none;
+      background: var(--surface-inset);
+      border: 1.5px solid transparent;
       border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      font-size: 13.5px;
-      font-weight: 600;
-      min-height: 42px;
+      padding: 10px 18px;
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
       transition: all 0.15s ease;
     }
+
+    .chip:hover { background: rgba(22, 104, 94, 0.08); }
+
     .chip.selected {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
+      background: var(--petrol);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -6px rgba(22, 104, 94, 0.45);
     }
 
     .talk-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin: 16px 0;
     }
-    .talk-opt {
+
+    .talk-option {
+      appearance: none;
+      background: var(--surface-inset);
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      padding: 14px 18px;
+      min-height: 54px;
       text-align: left;
-      padding: 13px 15px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      font-size: 14px;
-      font-weight: 600;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      min-height: 48px;
-    }
-    .talk-opt.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-dark);
+      gap: 12px;
+      transition: all 0.16s ease;
     }
 
-    textarea.note-input {
+    .talk-option:hover {
+      background: #fff;
+      border-color: rgba(22, 104, 94, 0.30);
+    }
+
+    .talk-option.primary-choice {
+      background: rgba(231, 126, 104, 0.12);
+    }
+
+    .talk-option.primary-choice:hover {
+      background: #fff;
+      border-color: var(--coral);
+    }
+
+    textarea, input[type="text"] {
       width: 100%;
-      min-height: 92px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border);
-      padding: 12px;
-      font-family: inherit;
-      font-size: 14px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
       color: var(--ink);
+      background: var(--surface-inset);
+      border: 1.5px solid rgba(22, 104, 94, 0.14);
+      border-radius: var(--radius-ctrl);
+      padding: 12px 14px;
       resize: vertical;
-      margin-bottom: 12px;
-    }
-    textarea.note-input:focus {
       outline: none;
-      border-color: var(--primary);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
     }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 46px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.15s ease;
-    }
-    .btn-primary { background: var(--primary); color: #FFFFFF; flex: 1; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-coral { background: var(--coral); color: #FFFFFF; flex: 1; }
-    .btn-coral:hover { background: var(--coral-dark); }
-    .btn-ghost {
-      background: var(--surface-soft);
-      color: var(--ink);
-      border: 1px solid var(--border);
+    textarea:focus, input[type="text"]:focus {
+      background: #fff;
+      border-color: var(--petrol);
     }
 
-    /* DASHBOARD METRICS & CHARTS */
-    .kpi-grid {
+    /* ============ GRIDS, KPIs & DASHBOARDS ============ */
+    .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 16px;
     }
-    .kpi-full, .kpi-full-if-odd {
-      grid-column: 1 / -1;
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
     }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 13px 15px;
+
+    .kpi-tile {
+      background: var(--surface-inset);
+      border-radius: 18px;
+      padding: 16px 18px;
     }
-    .kpi-label {
-      font-size: 11.5px;
-      font-weight: 700;
+
+    .kpi-lbl {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
     }
+
     .kpi-val {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .kpi-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--petrol-dark);
+      line-height: 1.1;
     }
 
-    .dist-bar {
-      height: 16px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      margin: 10px 0 8px;
-      border: 1px solid var(--border);
-    }
-    .dist-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .kpi-sub {
       font-size: 12px;
       color: var(--muted);
-      font-weight: 600;
-    }
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 4px;
+      margin-top: 4px;
     }
 
-    /* PRIVACY GATE BUTTONS (TEACHER HIDDEN LISTS) */
+    /* Teacher Privacy Gates */
     .gate-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 18px 0;
     }
-    @media (min-width: 640px) {
-      .gate-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .gate-card {
+
+    .gate-btn {
+      appearance: none;
       text-align: left;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: all 0.2s ease;
+      background: linear-gradient(#fff, #fff) padding-box, var(--card-ring) border-box;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      padding: 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
     }
-    .gate-card:hover { border-color: var(--primary); }
-    .gate-card.open { border-color: var(--primary); background: var(--primary-soft); }
-    .gate-top {
+
+    .gate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hero);
+    }
+
+    .gate-btn.open {
+      background: linear-gradient(var(--surface-inset), var(--surface-inset)) padding-box, var(--hero-ring) border-box;
+    }
+
+    .gate-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      width: 100%;
+      gap: 10px;
+      margin-bottom: 6px;
     }
-    .gate-title { font-size: 15.5px; font-weight: 800; }
-    .gate-note { font-size: 12.5px; color: var(--muted); }
 
-    .drawer-box {
-      margin-top: 12px;
-      background: var(--surface);
-      border: 1.5px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 16px;
+    .gate-title {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
     }
-    .subtabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .subtab {
-      padding: 7px 13px;
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      background: var(--surface-soft);
-      color: var(--muted);
-      min-height: 36px;
+      font-variant-numeric: tabular-nums lining-nums;
     }
-    .subtab.active {
-      background: var(--primary);
-      color: #FFFFFF;
-    }
-    .req-item {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 13px;
-      margin-bottom: 9px;
+
+    .pill-coral { background: var(--coral-soft); color: var(--coral-dark); }
+    .pill-petrol { background: var(--petrol-soft); color: var(--petrol-dark); }
+    .pill-ok { background: var(--sage-ok-soft); color: var(--sage-ok); }
+    .pill-muted { background: rgba(92, 110, 107, 0.12); color: var(--muted); }
+
+    .drawer-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      background: #FCFCFB;
+      gap: 12px;
+      margin-top: 10px;
     }
-    .req-top {
+
+    .request-item {
+      background: var(--surface-inset);
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .req-name { font-weight: 800; font-size: 14.5px; }
-    .req-meta { font-size: 12.5px; color: var(--muted); }
-    .btn-check {
-      align-self: flex-start;
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: var(--primary);
-      color: #FFFFFF;
-      min-height: 38px;
-    }
-    .btn-check.done {
-      background: var(--surface-soft);
-      color: var(--muted);
-      border: 1px solid var(--border);
+
+    .request-item.resolved { opacity: 0.72; }
+
+    /* Bar visual */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
     }
 
-    /* ADMIN TOGGLES & CSV */
-    .freq-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(22, 104, 94, 0.10);
+      overflow: hidden;
     }
-    .freq-btn {
-      padding: 11px 8px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      min-height: 44px;
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--petrol), var(--coral));
+      transition: width 0.35s ease;
     }
-    .freq-btn.active {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
-    }
-    .role-row {
+
+    /* Admin table & toggles */
+    .toggle-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface-inset);
+      border-radius: 14px;
+      margin-bottom: 10px;
     }
-    .role-row:last-child { border-bottom: none; }
+
     .switch {
+      position: relative;
       width: 48px;
       height: 28px;
-      border-radius: 999px;
-      background: #CBD5D1;
-      position: relative;
-      transition: background 0.2s ease;
       flex-shrink: 0;
     }
-    .switch.on { background: var(--primary); }
-    .switch::after {
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #CBD5D3;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .slider::before {
       content: "";
       position: absolute;
       width: 22px;
       height: 22px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      top: 3px;
       left: 3px;
-      transition: transform 0.2s ease;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      transition: transform 0.2s;
     }
-    .switch.on::after { transform: translateX(20px); }
 
-    .csv-table-wrap {
-      overflow-x: auto;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
+    .switch input:checked + .slider { background: var(--petrol); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    .switch input:disabled + .slider { opacity: 0.7; cursor: not-allowed; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: 13.5px;
     }
+
     th, td {
       text-align: left;
-      padding: 9px 11px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--hairline);
     }
-    th { background: var(--surface-soft); font-weight: 700; color: var(--muted); }
-    tr:last-child td { border-bottom: none; }
 
-    .doc-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
+    th {
+      font-weight: 700;
+      color: var(--petrol-dark);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    @media (min-width: 640px) {
-      .doc-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .doc-btn {
-      text-align: left;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-height: 70px;
-    }
-    .doc-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .doc-btn strong { font-size: 13px; }
-    .doc-btn span { font-size: 11.5px; color: var(--muted); }
 
-    /* MODAL */
+    /* ============ MOBILE FLOATING GLASS BOTTOM NAV ============ */
+    .nav-mobile {
+      display: none;
+    }
+
+    /* ============ MODAL & TOAST ============ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(20, 40, 36, 0.45);
       z-index: 80;
+      background: rgba(15, 75, 68, 0.36);
+      backdrop-filter: blur(6px);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 18px;
     }
-    @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; }
-    }
+
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border-radius: var(--radius);
-      max-width: 520px;
+
+    .modal-card {
+      max-width: 560px;
       width: 100%;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
-      max-height: 85vh;
+      background: #fff;
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: var(--shadow-dialog);
+      max-height: 86vh;
       overflow-y: auto;
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .modal-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--surface-soft);
-      font-weight: 800;
-      font-size: 16px;
-    }
+
     .toast {
       position: fixed;
-      bottom: 84px;
       left: 50%;
-      transform: translateX(-50%);
-      background: var(--ink);
-      color: #FFFFFF;
-      padding: 10px 16px;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--petrol-dark);
+      color: #fff;
+      padding: 11px 18px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
-      z-index: 90;
+      box-shadow: var(--shadow-float);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
-      max-width: 90vw;
+      transition: all 0.25s ease;
+      z-index: 90;
+      max-width: calc(100vw - 32px);
       text-align: center;
     }
-    .toast.show { opacity: 1; }
-    @media (min-width: 768px) {
-      .toast { bottom: 24px; }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .demo-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 26px;
+    }
+
+    /* ============ RESPONSIVE MOBILE ============ */
+    @media (max-width: 820px) {
+      .nav-desktop { display: none; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .gate-grid { grid-template-columns: 1fr; }
+      .nav-mobile {
+        display: flex;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px solid rgba(22, 104, 94, 0.16);
+        border-radius: 20px;
+        padding: 5px;
+        justify-content: space-around;
+        box-shadow: var(--shadow-float);
+      }
+      .nav-mob-btn {
+        position: relative;
+        flex: 1;
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-radius: 14px;
+        min-height: 48px;
+        padding: 6px 4px;
+        font-family: var(--font-body);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .nav-mob-btn.active {
+        color: var(--petrol-dark);
+        background: rgba(22, 104, 94, 0.10);
+      }
+      .nav-mob-btn.active::after {
+        content: "";
+        position: absolute;
+        bottom: 3px;
+        width: 20px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--coral);
+      }
+      .toast { bottom: 84px; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 8px 12px; }
+      .card { padding: 20px 18px; border-radius: 24px; }
+      .welcome-card { padding: 12px 14px; gap: 12px; margin-bottom: 14px; }
+      .welcome-logo { width: 46px; height: 46px; border-radius: 12px; }
+      .welcome-body .kicker { display: none; }
+      .welcome-body h2 { font-size: 14.5px; margin-bottom: 0; line-height: 1.25; }
+      .welcome-body p { display: none; }
+      .mood-grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+      .card-title { font-size: 21px; }
     }
   </style>
 </head>
-<body>
+<body data-level="po">
+  <div class="serene-stage" aria-hidden="true"></div>
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="topbar-wrap">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle cx="8.5" cy="9.5" r="1.8" fill="#E77E68"/>
-            <circle cx="15.5" cy="9.5" r="1.8" fill="#E77E68"/>
-            <path d="M7.5 14.5C9 17 15 17 16.5 14.5" stroke="#F7F3EB" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
+        <img src="seyou-icon.png" alt="SeYou logo-icoon" class="brand-mark" width="38" height="38" />
+        <div class="brand-text">
+          <span class="brand-name">Se<span class="brand-accent">You</span></span>
+          <span class="brand-sub" id="brand-sub-text">Welzijnsmonitor · Basisschool (PO)</span>
         </div>
-        <span class="wordmark"><span class="se">Se</span><span class="you">You</span></span>
-        <span class="proto-pill">Prototype</span>
       </div>
 
-      <div class="level-switch" role="group" aria-label="Schooltype">
-        <button class="level-btn active" id="btn-po" onclick="setLevel('po')">Basisschool (PO)</button>
-        <button class="level-btn" id="btn-vo" onclick="setLevel('vo')">Middelbare (VO)</button>
+      <nav class="nav-desktop" aria-label="Hoofdnavigatie">
+        <button class="nav-btn active" data-tab="student" onclick="setTab('student')">1. Leerling</button>
+        <button class="nav-btn" data-tab="teacher" onclick="setTab('teacher')" id="nav-teacher-lbl">2. Leraar</button>
+        <button class="nav-btn" data-tab="director" onclick="setTab('director')">3. Directie</button>
+        <button class="nav-btn" data-tab="admin" onclick="setTab('admin')">4. Beheer &amp; AVG</button>
+      </nav>
+
+      <div class="level-switch" role="group" aria-label="Onderwijstype">
+        <button id="btn-po" class="level-btn active" data-lv="po" onclick="setLevel('po')">PO</button>
+        <button id="btn-vo" class="level-btn" data-lv="vo" onclick="setLevel('vo')">VO</button>
       </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
-  <!-- DESKTOP TABS -->
-  <nav class="desktop-nav" aria-label="Omgevingen">
-    <button class="dnav-btn active" data-tab="student" onclick="setTab('student')">1. Leerling check-in</button>
-    <button class="dnav-btn" data-tab="teacher" onclick="setTab('teacher')" id="dnav-teacher">2. Leraar dashboard</button>
-    <button class="dnav-btn" data-tab="director" onclick="setTab('director')">3. Directie &amp; Vertrouwenspersoon</button>
-    <button class="dnav-btn" data-tab="admin" onclick="setTab('admin')">4. Beheer &amp; AVG</button>
-  </nav>
-
-  <main class="main">
-    <!-- ==================== VIEW 1: LEERLING ==================== -->
-    <section class="view active" id="view-student">
-      <div class="checkin-shell">
-        <div class="school-banner">
-          <div>
-            <div style="font-size:13px;font-weight:800;" id="student-school-name">Basisschool De Zonnebloem · Groep 8B</div>
-            <div style="font-size:11.5px;color:var(--muted);" id="student-freq-note">Check-in ritme: Wekelijks</div>
-          </div>
-          <button class="info-trigger" onclick="openPrivacyModal()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-              <path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-            <span>Wie ziet dit?</span>
-          </button>
-        </div>
-
-        <div class="card" id="checkin-card">
-          <!-- Rendered by JS -->
-        </div>
+  <main>
+    <!-- Compacte welkomstkaart voor Marit (weg te klikken) -->
+    <section class="card welcome-card" id="welcome-strip">
+      <img src="seyou-logo.png" alt="SeYou officieel logo" class="welcome-logo" width="78" height="78" />
+      <div class="welcome-body">
+        <span class="kicker">Prototype v2 · Serene stijl &amp; echte SeYou-identiteit</span>
+        <h2>Klaar om zelf te ervaren &amp; testen op school of mobiel</h2>
+        <p>Schakel rechtsboven tussen <strong>PO (basisschool)</strong> en <strong>VO (middelbare school)</strong> en ervaar hoe een check-in direct live doorwerkt naar Leraar, Directie en Beheer.</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn btn-ghost btn-sm" onclick="dismissWelcome()">Verberg blok</button>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: LERAAR / MENTOR ==================== -->
-    <section class="view" id="view-teacher">
-      <div class="card" style="padding:14px 18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <div class="eyebrow" id="teacher-eyebrow">Lerarenomgeving · Alleen eigen klas</div>
-            <h2 id="teacher-heading">Groep 8B — Juf Eva</h2>
-          </div>
-          <span class="pill" title="Klas-isolatie">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2"/></svg>
-            Andere klassen niet zichtbaar
-          </span>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Ingevulde check-ins</div>
-          <div class="kpi-val" id="kpi-checkins">24 / 26</div>
-          <div class="kpi-sub">Deze periode (92%)</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Check-in ritme</div>
-          <div class="kpi-val" id="kpi-freq" style="font-size:20px;">Wekelijks</div>
-          <div class="kpi-sub">Ingesteld in Beheer</div>
-        </div>
-        <div class="kpi kpi-full">
-          <div class="kpi-label">Algemeen gevoel in de klas (geanonimiseerd)</div>
-          <div class="dist-bar" id="class-dist-bar"></div>
-          <div class="dist-legend" id="class-dist-legend"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="eyebrow">Geanonimiseerde trend</div>
-            <h3>Ontwikkeling afgelopen 4 maanden</h3>
-          </div>
-          <span class="pill">Gem. 3,3 / 4</span>
-        </div>
-        <div id="teacher-trend-chart"></div>
-      </div>
-
-      <!-- HIDDEN SENSITIVE PANELS -->
-      <div class="card" style="background:var(--surface-soft);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div class="eyebrow">Privacy-ontwerp · Niet direct op startscherm</div>
-            <h3 style="font-size:16px;">Persoonlijke signalen &amp; berichtjes</h3>
-            <p style="font-size:12.5px;color:var(--muted);">Gevoelige informatie is standaard verborgen op het hoofdoverzicht. Klik hieronder om te openen.</p>
-          </div>
-        </div>
-
-        <div class="gate-grid">
-          <button class="gate-card" id="gate-help" onclick="toggleTeacherDrawer('help')">
-            <div class="gate-top">
-              <span class="gate-title">Hulpvragen &amp; gesprek</span>
-              <span class="pill coral" id="badge-help-open">3 openstaand</span>
-            </div>
-            <span class="gate-note">Leerlingen die aangaven te willen praten. Tik om in te zien en af te vinken.</span>
-          </button>
-
-          <button class="gate-card" id="gate-pos" onclick="toggleTeacherDrawer('pos')">
-            <div class="gate-top">
-              <span class="gate-title">Positieve berichtjes</span>
-              <span class="pill" id="badge-pos-count">3 gedeeld</span>
-            </div>
-            <span class="gate-note">Leuke momenten die leerlingen deelden. Alleen zichtbaar na openen.</span>
-          </button>
-        </div>
-
-        <div id="teacher-drawer-container"></div>
-      </div>
+    <!-- TAB 1: LEERLING -->
+    <section id="view-student">
+      <div class="card card-featured checkin-shell" id="checkin-card"></div>
     </section>
 
-    <!-- ==================== VIEW 3: DIRECTIE & VERTROUWENSPERSOON ==================== -->
-    <section class="view" id="view-director">
-      <div class="card" style="background:var(--primary);color:#FFFFFF;border-color:var(--primary);">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#F8AD9D;margin-bottom:4px;">Schoolhoofd &amp; Vertrouwenspersoon</div>
-            <h2 style="color:#FFFFFF;margin-bottom:6px;">Volledig geanonimiseerd schoolbeeld</h2>
-            <p style="font-size:13px;color:rgba(255,255,255,0.88);max-width:680px;">
-              Vertrouwenspersonen en het schoolhoofd zien standaard <strong>geen antwoorden per individuele leerling</strong>. Alleen als een leraar vanuit een check-in concrete zorgen signaleert, kan hij of zij samenwerken met de IB'er of zorgcoördinator.
-            </p>
-          </div>
-          <span style="background:rgba(255,255,255,0.16);color:#fff;font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:999px;">Aggregatiedrempel ≥ 5 leerlingen</span>
-        </div>
-      </div>
+    <!-- TAB 2: LERAAR / MENTOR -->
+    <section id="view-teacher" style="display:none;"></section>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Deelname schoolbreed</div>
-          <div class="kpi-val">89%</div>
-          <div class="kpi-sub" id="dir-scope-sub">8 groepen · 204 leerlingen</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Gem. welzijn school</div>
-          <div class="kpi-val">3,2 / 4</div>
-          <div class="kpi-sub">+0,2 t.o.v. oktober</div>
-        </div>
-        <div class="kpi kpi-full-if-odd">
-          <div class="kpi-val" id="dir-resolved-pct">84%</div>
-          <div class="kpi-sub">Binnen 48 uur door eigen team</div>
-        </div>
-      </div>
+    <!-- TAB 3: DIRECTIE & VERTROUWENSPERSOON -->
+    <section id="view-director" style="display:none;"></section>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="eyebrow">Schoolbrede trend (anoniem)</div>
-          <h3 style="margin-bottom:10px;">Ontwikkeling per leerjaar</h3>
-          <div id="director-grade-bars"></div>
-        </div>
+    <!-- TAB 4: BEHEER & AVG -->
+    <section id="view-admin" style="display:none;"></section>
 
-        <div class="card">
-          <div class="eyebrow">Wat speelt er op school? (anoniem)</div>
-          <h3 style="margin-bottom:10px;">Meest gekozen thema's bij vraag 2</h3>
-          <div id="director-topics"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 4: BEHEER & AVG ==================== -->
-    <section class="view" id="view-admin">
-      <div class="card">
-        <div class="eyebrow">Beheerdersomgeving</div>
-        <h2 style="margin-bottom:4px;">Schoolinstellingen &amp; AVG-dossier</h2>
-        <p style="font-size:13px;color:var(--muted);">Aanpassingen hier werken direct door in de leerling-check-in en het lerarendashboard.</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="eyebrow">1. Ritme</div>
-          <h3 style="margin-bottom:6px;">Hoe vaak vindt de check-in plaats?</h3>
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Bepaalt hoe vaak leerlingen worden uitgenodigd.</p>
-          <div class="freq-group" id="freq-group"></div>
-        </div>
-
-        <div class="card">
-          <div class="eyebrow">2. Gesprekspartners bij vraag 3</div>
-          <h3 style="margin-bottom:6px;">Welke functies zijn er op school?</h3>
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Schakel functies aan/uit; leerlingen zien alleen actieve keuzes bij vraag 3.</p>
-          <div id="roles-list"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="eyebrow">3. Klassen &amp; accounts</div>
-            <h3>CSV-upload leerlingen en leraren</h3>
-            <p style="font-size:12.5px;color:var(--muted);">Upload in één keer alle klassen, leerlingen en gekoppelde leraren of mentoren.</p>
-          </div>
-          <div class="btn-row">
-            <label class="btn btn-primary" style="cursor:pointer;">
-              CSV kiezen
-              <input type="file" accept=".csv,text/csv" id="csv-file-input" style="display:none;" onchange="handleCsvUpload(event)" />
-            </label>
-            <button class="btn btn-ghost" onclick="loadSampleCsv()">Laad voorbeeld-CSV</button>
-            <button class="btn btn-ghost" onclick="downloadSampleCsv()">Download sjabloon</button>
-          </div>
-        </div>
-        <div id="csv-preview"></div>
-      </div>
-
-      <div class="card">
-        <div class="eyebrow">4. Privacy &amp; Compliance</div>
-        <h3 style="margin-bottom:10px;">Benodigde AVG-documenten voor de school</h3>
-        <div class="doc-grid" id="avg-doc-grid"></div>
-      </div>
-    </section>
+    <p class="demo-footer">SeYou Interactieve Visie-Demo · 100% fictieve leerlinggegevens (o.a. Groep 7B / Klas 2B)</p>
   </main>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="mobile-nav" aria-label="Mobiele navigatie">
-    <button class="mnav-btn active" data-tab="student" onclick="setTab('student')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M9 14.5c.8 1.2 2 1.8 3 1.8s2.2-.6 3-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.2" cy="9.8" r="1.1" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.1" fill="currentColor"/></svg>
-      <span>Leerling</span>
+  <!-- Mobiele bottom tabbar -->
+  <nav class="nav-mobile" aria-label="Mobiele navigatie">
+    <button class="nav-mob-btn active" data-tab="student" onclick="setTab('student')">
+      <span>1. Leerling</span>
     </button>
-    <button class="mnav-btn" data-tab="teacher" onclick="setTab('teacher')" id="mnav-teacher">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M7 13l3-3 3 2.5L17 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span id="mnav-teacher-lbl">Leraar</span>
+    <button class="nav-mob-btn" data-tab="teacher" onclick="setTab('teacher')" id="mob-teacher-lbl">
+      <span>2. Leraar</span>
     </button>
-    <button class="mnav-btn" data-tab="director" onclick="setTab('director')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 19h16M6 16v-5M12 16V7M18 16v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Directie</span>
+    <button class="nav-mob-btn" data-tab="director" onclick="setTab('director')">
+      <span>3. Directie</span>
     </button>
-    <button class="mnav-btn" data-tab="admin" onclick="setTab('admin')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Beheer</span>
+    <button class="nav-mob-btn" data-tab="admin" onclick="setTab('admin')">
+      <span>4. Beheer</span>
     </button>
   </nav>
 
-  <!-- MODAL -->
+  <!-- Modal -->
   <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head">
-        <h3 id="modal-title">Informatie</h3>
-        <button class="modal-close" onclick="closeModal()" aria-label="Sluiten">×</button>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h3 id="modal-title" style="margin:0;font-size:21px;color:var(--petrol-dark);">Info</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">Sluiten</button>
       </div>
-      <div id="modal-body" style="font-size:13.5px;color:var(--ink);line-height:1.6;"></div>
+      <div id="modal-body" style="font-size:14px;color:var(--ink);"></div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-<script>
-  const state = {
-    level: 'po', // 'po' | 'vo'
-    tab: 'student',
-    frequency: 'Wekelijks',
-    checkin: {
-      step: 1, // 1 | 'pos' | 2 | 3 | 'done' | 'skipped'
-      mood: null,
-      topics: [],
-      talkTo: null,
-      posText: ''
-    },
-    teacherDrawer: null, // null | 'help' | 'pos'
-    helpSubtab: 'open', // 'open' | 'done'
-    roles: [
-      { id: 'teacher', labelPO: 'Leraar', labelVO: 'Mentor', enabled: true },
-      { id: 'confidant', labelPO: 'Vertrouwenspersoon', labelVO: 'Vertrouwenspersoon', enabled: true },
-      { id: 'ib', labelPO: "Intern begeleider (IB'er)", labelVO: "Intern begeleider (IB'er)", enabled: true },
-      { id: 'support', labelPO: 'Leraarondersteuner', labelVO: 'Leraarondersteuner', enabled: false },
-      { id: 'social', labelPO: 'Schoolmaatschappelijk werker', labelVO: 'Schoolmaatschappelijk werker', enabled: true },
-      { id: 'care', labelPO: 'Zorgcoördinator', labelVO: 'Zorgcoördinator', enabled: true },
-    ],
-    classStats: {
-      po: { done: 24, total: 26, dist: [42, 38, 14, 6], trend: [2.9, 3.0, 3.1, 3.3] },
-      vo: { done: 22, total: 27, dist: [31, 41, 20, 8], trend: [2.8, 2.9, 3.0, 3.1] },
-    },
-    helpRequests: {
-      po: [
-        { id: 1, student: 'Isa V.', mood: 'Niet zo goed', topics: ['Vriendschappen'], role: 'Leraar', time: 'Vandaag, 09:14', status: 'open' },
-        { id: 2, student: 'Noah K.', mood: 'Slecht', topics: ['Thuis', 'Met mezelf'], role: 'Vertrouwenspersoon', time: 'Vandaag, 09:22', status: 'open' },
-        { id: 3, student: 'Daan B.', mood: 'Niet zo goed', topics: ['School'], role: 'Leraar', time: 'Gisteren', status: 'done' },
-      ],
-      vo: [
-        { id: 11, student: 'Yasmine A.', mood: 'Niet zo goed', topics: ['Prestatiedruk & toetsen'], role: 'Mentor', time: 'Vandaag, 10:05', status: 'open' },
-        { id: 12, student: 'Jesse M.', mood: 'Slecht', topics: ['Thuis'], role: 'Schoolmaatschappelijk werker', time: 'Vandaag, 10:18', status: 'open' },
-        { id: 13, student: 'Fleur D.', mood: 'Niet zo goed', topics: ['Vriendschappen'], role: 'Zorgcoördinator', time: 'Maandag', status: 'done' },
-      ]
-    },
-    positiveNotes: {
-      po: [
-        { id: 101, student: 'Mila S.', time: 'Vandaag, 09:10', text: 'Ik heb een 8,5 gehaald voor mijn spreekbeurt over dolfijnen!' },
-        { id: 102, student: 'Bram T.', time: 'Vandaag, 09:18', text: 'Fijn samengewerkt met Lotte bij rekenen.' },
-      ],
-      vo: [
-        { id: 201, student: 'Lucas R.', time: 'Vandaag, 10:02', text: 'Toets wiskunde ging eindelijk veel rustiger dan vorige maand.' },
-        { id: 202, student: 'Noor H.', time: 'Gisteren', text: 'Superleuke sportdag gehad met de klas.' },
-      ]
-    },
-    csvRows: [
-      { naam: 'Sam de Vries', rol: 'Leerling', klas: 'Groep 8B / 3H2' },
-      { naam: 'Isa Vermeer', rol: 'Leerling', klas: 'Groep 8B / 3H2' },
-      { naam: 'Juf Eva Bakker', rol: 'Leraar', klas: 'Groep 8B' },
-      { naam: 'Mentor Thomas Jansen', rol: 'Mentor', klas: 'Klas 3H2' },
-    ]
-  };
-
-  const AVG_DOCS = [
-    { id: 'privacy', title: 'Privacyverklaring', sub: 'AVG art. 9 & minderjarigen', body: 'SeYou verwerkt uitsluitend noodzakelijke gegevens in opdracht van de school. Gegevens worden opgeslagen binnen de Europese Unie (EU-hosting) en nooit gedeeld met commerciële derden of advertentienetwerken.' },
-    { id: 'dpa', title: 'Verwerkersovereenkomst', sub: 'Model Kennisnet / Onderwijs', body: 'Standaard verwerkersovereenkomst conform het Privacyconvenant Onderwijs: de school blijft verwerkingsverantwoordelijke, SeYou fungeert als verwerker met strikte scheiding per school.' },
-    { id: 'retention', title: 'Bewaartermijnen', sub: 'Automatisch opschonen', body: 'Openstaande hulpvragen worden na afronding en afvinken binnen 30 dagen gearchiveerd; geanonimiseerde klassentrends bevatten geen herleidbare namen en worden per schooljaar automatisch opgeschoond.' },
-    { id: 'parents', title: 'Informatiebrief ouders', sub: 'Heldere uitleg & toestemming', body: 'Kant-en-klare brief voor ouders/verzorgers met uitleg over de 3 check-in vragen, vrijwillige deelname (optie "wil ik niet invullen") en wie toegang heeft tot welk overzicht.' },
-    { id: 'pupils', title: 'Informatiebrief leerlingen', sub: 'Begrijpelijk op PO & VO niveau', body: 'Korte uitleg in begrijpelijke taal voor basisschool en middelbare school: andere leerlingen zien niets, en jij bepaalt zelf of je over iets wilt praten.' },
-    { id: 'dpia', title: 'DPIA-overzicht', sub: 'Risicoanalyse & beveiliging', body: 'Overzicht van privacyrisico’s en maatregelen: klas-isolatie voor leraren, verborgen signalen op het hoofdscherm, aggregatiedrempel ≥ 5 leerlingen voor directie en versleutelde verbindingen.' }
-  ];
-
-  function moodSvg(type) {
-    const strokes = {
-      great: '<circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.8" r="1.15" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.15" fill="currentColor"/><path d="M8.3 13.8c.9 1.6 2.2 2.4 3.7 2.4s2.8-.8 3.7-2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      good: '<circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.8" r="1.15" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.15" fill="currentColor"/><path d="M9 14.3c.8 1 1.9 1.5 3 1.5s2.2-.5 3-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      meh: '<circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.8" r="1.15" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.15" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-      bad: '<circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.8" r="1.15" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.15" fill="currentColor"/><path d="M9 15.8c.8-1 1.9-1.5 3-1.5s2.2.5 3 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
-    };
-    return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none">${strokes[type]}</svg>`;
-  }
-
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
-  }
-
-  function setLevel(lvl) {
-    state.level = lvl;
-    document.body.classList.toggle('mode-vo', lvl === 'vo');
-    document.getElementById('btn-po').classList.toggle('active', lvl === 'po');
-    document.getElementById('btn-vo').classList.toggle('active', lvl === 'vo');
-    state.checkin = { step: 1, mood: null, topics: [], talkTo: null, posText: '' };
-    state.teacherDrawer = null;
-    renderAll();
-  }
-
-  function setTab(tab) {
-    state.tab = tab;
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + tab).classList.add('active');
-    document.querySelectorAll('[data-tab]').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function openPrivacyModal() {
-    const isVO = state.level === 'vo';
-    const rolePerson = isVO ? 'mentor' : 'leraar';
-    document.getElementById('modal-title').textContent = 'Wie ziet mijn antwoorden?';
-    document.getElementById('modal-body').innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="padding:11px;border-radius:12px;background:var(--primary-soft);">
-          <strong>1. Andere leerlingen zien niets</strong><br/>
-          Jouw klasgenoten kunnen nooit zien wat jij invult.
-        </div>
-        <div style="padding:11px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
-          <strong>2. Het algemene overzicht is anoniem</strong><br/>
-          Je ${rolePerson} en het schoolhoofd zien alleen hoe het gemiddeld met de klas of school gaat, niet wie welk bolletje aanklikte.
-        </div>
-        <div style="padding:11px;border-radius:12px;background:var(--coral-soft);">
-          <strong>3. Praten of iets leuks delen</strong><br/>
-          Alleen als jij aangeeft met iemand te willen praten — of iets leuks typt — ziet jouw ${rolePerson} (of de vertrouwenspersoon die jij kiest) dat bericht.
-        </div>
-        <div style="padding:11px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
-          <strong>4. Soms met een specialist samen</strong><br/>
-          Als een ${rolePerson} een signaal oppikt en er blijken meerdere zorgen achter te liggen, kan hij of zij dat met jou verder oppakken met bijvoorbeeld een intern begeleider of zorgcoördinator.
-        </div>
-      </div>
-    `;
-    document.getElementById('modal-backdrop').classList.add('open');
-  }
-
-  function openAvgDoc(id) {
-    const doc = AVG_DOCS.find(d => d.id === id);
-    if (!doc) return;
-    document.getElementById('modal-title').textContent = doc.title;
-    document.getElementById('modal-body').innerHTML = `
-      <div class="pill" style="margin-bottom:10px;">${doc.sub}</div>
-      <p style="margin-bottom:12px;">${doc.body}</p>
-      <p style="font-size:12px;color:var(--muted);">Status: Voorbeeldoverzicht voor schoolbeheer (definitieve modeldocumenten worden op maat per school klaargezet).</p>
-    `;
-    document.getElementById('modal-backdrop').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('modal-backdrop').classList.remove('open');
-  }
-
-  function renderCheckin() {
-    const card = document.getElementById('checkin-card');
-    const isVO = state.level === 'vo';
-    const teacherWord = isVO ? 'mentor' : 'leraar';
-    const c = state.checkin;
-
-    document.getElementById('student-school-name').textContent = isVO
-      ? 'Lyceum Noord · Klas 3H2'
-      : 'Basisschool De Zonnebloem · Groep 8B';
-    document.getElementById('student-freq-note').textContent = `Check-in ritme: ${state.frequency}`;
-
-    if (c.step === 1) {
-      const moods = [
-        { key: 'great', label: 'Heel fijn' },
-        { key: 'good', label: 'Goed' },
-        { key: 'meh', label: 'Niet zo goed' },
-        { key: 'bad', label: 'Slecht' }
-      ];
-      card.innerHTML = `
-        <div class="progress-wrap">
-          <span class="step-text">Vraag 1 van 3</span>
-          <div class="progress-track"><div class="progress-fill" style="width:33%;"></div></div>
-        </div>
-        <h2 class="q-title">Hoe voel je je vandaag?</h2>
-        <p class="q-sub">${isVO ? 'Kies wat het beste past bij hoe jij er vandaag bij zit.' : 'Kies het gezichtje dat vandaag bij jou past.'}</p>
-        <div class="mood-grid">
-          ${moods.map(m => `
-            <button class="mood-btn" data-mood="${m.key}" onclick="selectMood('${m.key}','${m.label}')">
-              ${isVO ? '' : moodSvg(m.key)}
-              <span>${m.label}</span>
-            </button>
-          `).join('')}
-        </div>
-        <button class="skip-link" onclick="skipCheckin()">Ik wil dit niet invullen</button>
-      `;
-    } else if (c.step === 'pos') {
-      const suggestions = isVO
-        ? ['Goed cijfer gehaald', 'Fijn gepresenteerd', 'Leuk weekend gehad', 'Goed samengewerkt']
-        : ['Goed cijfer gehaald', 'Leuk feestje gehad', 'Fijn gespeeld', 'Iets leuks thuis'];
-      card.innerHTML = `
-        <div class="progress-wrap">
-          <span class="step-text">Afronden</span>
-          <div class="progress-track"><div class="progress-fill" style="width:90%;"></div></div>
-        </div>
-        <span class="pill" style="margin-bottom:8px;">Gekozen: ${c.mood}</span>
-        <h2 class="q-title">Is er iets leuks wat je met je ${teacherWord} wil delen?</h2>
-        <p class="q-sub">Zo weet je ${teacherWord} ook wat er goed of leuk gaat. Typ kort iets of sla over.</p>
-        <div class="chip-grid">
-          ${suggestions.map(s => `<button class="chip" onclick="usePosSuggestion('${s}')">+ ${s}</button>`).join('')}
-        </div>
-        <textarea class="note-input" id="pos-note-box" placeholder="Bijv. Ik heb een goed cijfer gehaald of een leuk feestje gehad...">${c.posText}</textarea>
-        <div class="btn-row">
-          <button class="btn btn-ghost" onclick="finishPositive(false)">Overslaan</button>
-          <button class="btn btn-primary" onclick="finishPositive(true)">Delen &amp; afronden</button>
-        </div>
-      `;
-    } else if (c.step === 2) {
-      const topics = isVO
-        ? ['Prestatiedruk & toetsen', 'Vriendschappen', 'Thuis', 'Met mezelf', 'Sfeer op school', 'Iets anders', 'Wil ik liever niet delen']
-        : ['Vriendschappen', 'School', 'Thuis', 'Met mezelf', 'Iets anders', 'Wil ik liever niet delen'];
-      card.innerHTML = `
-        <div class="progress-wrap">
-          <span class="step-text">Vraag 2 van 3</span>
-          <div class="progress-track"><div class="progress-fill" style="width:66%;"></div></div>
-        </div>
-        <span class="pill coral" style="margin-bottom:8px;">Gekozen: ${c.mood}</span>
-        <h2 class="q-title">Wat heeft invloed op jouw score?</h2>
-        <p class="q-sub">Je mag er één of meer aanklikken.</p>
-        <div class="chip-grid">
-          ${topics.map(t => `
-            <button class="chip ${c.topics.includes(t) ? 'selected' : ''}" onclick="toggleTopic('${t}')">${t}</button>
-          `).join('')}
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-ghost" onclick="backToStep1()">← Terug</button>
-          <button class="btn btn-primary" onclick="goStep3()">Volgende vraag →</button>
-        </div>
-      `;
-    } else if (c.step === 3) {
-      const enabledRoles = state.roles.filter(r => r.enabled).map(r => {
-        const lbl = isVO ? r.labelVO : r.labelPO;
-        return { key: lbl, text: `Ja, ik wil graag met ${lbl.toLowerCase().startsWith('leraar') || lbl.toLowerCase().startsWith('mentor') ? 'mijn ' + lbl.toLowerCase() : 'de ' + lbl.toLowerCase()} praten` };
-      });
-      const opts = [
-        ...enabledRoles,
-        { key: 'Al iemand', text: 'Nee, ik heb al iemand waarmee ik kan praten' },
-        { key: 'Niet nodig', text: 'Nee, niet nodig' }
-      ];
-      card.innerHTML = `
-        <div class="progress-wrap">
-          <span class="step-text">Vraag 3 van 3</span>
-          <div class="progress-track"><div class="progress-fill" style="width:95%;"></div></div>
-        </div>
-        <h2 class="q-title">Heb je behoefte om er met iemand over te praten?</h2>
-        <p class="q-sub">De beschikbare personen worden door school ingesteld in Beheer.</p>
-        <div class="talk-list">
-          ${opts.map(o => `
-            <button class="talk-opt ${c.talkTo === o.key ? 'selected' : ''}" onclick="selectTalk('${o.key}')">
-              <span>${o.text}</span>
-              <span>${c.talkTo === o.key ? '✓' : ''}</span>
-            </button>
-          `).join('')}
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-ghost" onclick="state.checkin.step=2;renderCheckin()">← Terug</button>
-          <button class="btn btn-coral" onclick="finishNegative()">Check-in afronden</button>
-        </div>
-      `;
-    } else if (c.step === 'skipped') {
-      card.innerHTML = `
-        <div style="text-align:center;padding:18px 8px;">
-          <div class="pill" style="margin-bottom:10px;">Overgeslagen</div>
-          <h2 style="margin-bottom:8px;">Helemaal prima</h2>
-          <p style="font-size:13.5px;color:var(--muted);margin-bottom:18px;">Je hoeft niets in te vullen als je daar nu geen zin in hebt.</p>
-          <button class="btn btn-primary" onclick="resetCheckin()">Opnieuw testen</button>
-        </div>
-      `;
-    } else if (c.step === 'done') {
-      card.innerHTML = `
-        <div style="text-align:center;padding:16px 6px;">
-          <div class="pill" style="margin-bottom:10px;">✓ Check-in verzonden</div>
-          <h2 style="margin-bottom:8px;">Dank je wel voor het delen!</h2>
-          <p style="font-size:13.5px;color:var(--muted);margin-bottom:18px;" id="done-summary-txt"></p>
-          <div class="btn-row" style="justify-content:center;">
-            <button class="btn btn-ghost" onclick="resetCheckin()">Nog een check-in testen</button>
-            <button class="btn btn-primary" onclick="setTab('teacher')">Bekijk in ${isVO ? 'Mentor' : 'Leraar'}-omgeving →</button>
-          </div>
-        </div>
-      `;
-      const summary = c.talkTo && c.talkTo !== 'Al iemand' && c.talkTo !== 'Niet nodig'
-        ? `Jouw gespreksvraag (${c.talkTo}) staat nu klaar in het beveiligde overzicht van je ${teacherWord}.`
-        : c.posText
-        ? `Jouw positieve berichtje is gedeeld met je ${teacherWord}.`
-        : `Jouw anonieme check-in is meegeteld in het klasoverzicht.`;
-      document.getElementById('done-summary-txt').textContent = summary;
-    }
-  }
-
-  function selectMood(key, label) {
-    state.checkin.mood = label;
-    state.checkin.topics = [];
-    state.checkin.talkTo = null;
-    state.checkin.posText = '';
-    if (key === 'great' || key === 'good') {
-      state.checkin.step = 'pos';
-    } else {
-      state.checkin.step = 2;
-    }
-    renderCheckin();
-  }
-
-  function skipCheckin() {
-    state.checkin.step = 'skipped';
-    renderCheckin();
-  }
-
-  function backToStep1() {
-    state.checkin.step = 1;
-    renderCheckin();
-  }
-
-  function usePosSuggestion(txt) {
-    const box = document.getElementById('pos-note-box');
-    const cur = box ? box.value.trim() : '';
-    state.checkin.posText = cur ? cur + ' · ' + txt : txt;
-    if (box) box.value = state.checkin.posText;
-  }
-
-  function finishPositive(withText) {
-    const box = document.getElementById('pos-note-box');
-    const txt = withText && box ? box.value.trim() : '';
-    state.checkin.posText = txt;
-    state.classStats[state.level].done += 1;
-    if (txt) {
-      state.positiveNotes[state.level].unshift({
-        id: Date.now(),
-        student: 'Sam (jouw test)',
-        time: 'Zojuist',
-        text: txt
-      });
-      toast('Positief berichtje toegevoegd aan Leraar-omgeving!');
-    } else {
-      toast('Check-in verwerkt in het klasoverzicht.');
-    }
-    state.checkin.step = 'done';
-    renderAll();
-  }
-
-  function toggleTopic(t) {
-    if (t === 'Wil ik liever niet delen') {
-      state.checkin.topics = state.checkin.topics.includes(t) ? [] : [t];
-    } else {
-      state.checkin.topics = state.checkin.topics.filter(x => x !== 'Wil ik liever niet delen');
-      if (state.checkin.topics.includes(t)) {
-        state.checkin.topics = state.checkin.topics.filter(x => x !== t);
-      } else {
-        state.checkin.topics.push(t);
-      }
-    }
-    renderCheckin();
-  }
-
-  function goStep3() {
-    if (state.checkin.topics.length === 0) {
-      state.checkin.topics = ['Wil ik liever niet delen'];
-    }
-    state.checkin.step = 3;
-    renderCheckin();
-  }
-
-  function selectTalk(key) {
-    state.checkin.talkTo = key;
-    renderCheckin();
-  }
-
-  function finishNegative() {
-    if (!state.checkin.talkTo) {
-      toast('Kies eerst een optie bij vraag 3.');
-      return;
-    }
-    state.classStats[state.level].done += 1;
-    if (state.checkin.talkTo !== 'Al iemand' && state.checkin.talkTo !== 'Niet nodig') {
-      state.helpRequests[state.level].unshift({
-        id: Date.now(),
-        student: 'Sam (jouw test)',
-        mood: state.checkin.mood,
-        topics: state.checkin.topics.length ? state.checkin.topics : ['Niet gedeeld'],
-        role: state.checkin.talkTo,
-        time: 'Zojuist',
-        status: 'open'
-      });
-      toast('Hulpvraag verstuurd naar verborgen Leraar-overzicht!');
-    } else {
-      toast('Check-in anoniem opgeslagen.');
-    }
-    state.checkin.step = 'done';
-    renderAll();
-  }
-
-  function resetCheckin() {
-    state.checkin = { step: 1, mood: null, topics: [], talkTo: null, posText: '' };
-    renderCheckin();
-  }
-
-  function renderTeacher() {
-    const isVO = state.level === 'vo';
-    document.getElementById('dnav-teacher').textContent = isVO ? '2. Mentor dashboard' : '2. Leraar dashboard';
-    document.getElementById('mnav-teacher-lbl').textContent = isVO ? 'Mentor' : 'Leraar';
-    document.getElementById('teacher-eyebrow').textContent = isVO
-      ? 'Mentoromgeving · Alleen eigen klas'
-      : 'Lerarenomgeving · Alleen eigen klas';
-    document.getElementById('teacher-heading').textContent = isVO
-      ? 'Klas 3H2 — Mentor Thomas'
-      : 'Groep 8B — Juf Eva';
-
-    const st = state.classStats[state.level];
-    const pct = Math.min(100, Math.round((st.done / st.total) * 100));
-    document.getElementById('kpi-checkins').textContent = `${st.done} / ${st.total}`;
-    document.getElementById('kpi-checkins').nextElementSibling.textContent = `Deze periode (${pct}%)`;
-    document.getElementById('kpi-freq').textContent = state.frequency;
-
-    const colors = ['#16685E', '#5CB095', '#E5A93B', '#E77E68'];
-    const labels = ['Heel fijn', 'Goed', 'Niet zo goed', 'Slecht'];
-    document.getElementById('class-dist-bar').innerHTML = st.dist
-      .map((v, i) => `<div style="width:${v}%;background:${colors[i]};"></div>`)
-      .join('');
-    document.getElementById('class-dist-legend').innerHTML = st.dist
-      .map((v, i) => `<span><i class="dot" style="background:${colors[i]};"></i>${labels[i]} ${v}%</span>`)
-      .join('');
-
-    const pts = st.trend.map((v, i) => {
-      const x = 24 + i * 94;
-      const y = 92 - ((v - 2.0) / 2.0) * 72;
-      return { x, y, v };
-    });
-    const months = ['Sep', 'Okt', 'Nov', 'Dec'];
-    const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
-    document.getElementById('teacher-trend-chart').innerHTML = `
-      <svg viewBox="0 0 340 118" width="100%" height="125" style="display:block;">
-        <line x1="20" y1="24" x2="320" y2="24" stroke="#E5EAE6" stroke-dasharray="3 3"/>
-        <line x1="20" y1="58" x2="320" y2="58" stroke="#E5EAE6" stroke-dasharray="3 3"/>
-        <line x1="20" y1="92" x2="320" y2="92" stroke="#E5EAE6"/>
-        <polyline fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>
-        ${pts.map((p, i) => `
-          <circle cx="${p.x}" cy="${p.y}" r="5" fill="var(--primary)" stroke="#fff" stroke-width="2"/>
-          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">${p.v.toFixed(1)}</text>
-          <text x="${p.x}" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${months[i]}</text>
-        `).join('')}
-      </svg>
-    `;
-
-    const reqs = state.helpRequests[state.level];
-    const openCount = reqs.filter(r => r.status === 'open').length;
-    const notes = state.positiveNotes[state.level];
-    document.getElementById('badge-help-open').textContent = `${openCount} openstaand`;
-    document.getElementById('badge-pos-count').textContent = `${notes.length} gedeeld`;
-    document.getElementById('gate-help').classList.toggle('open', state.teacherDrawer === 'help');
-    document.getElementById('gate-pos').classList.toggle('open', state.teacherDrawer === 'pos');
-
-    const container = document.getElementById('teacher-drawer-container');
-    if (!state.teacherDrawer) {
-      container.innerHTML = '';
-      return;
-    }
-
-    if (state.teacherDrawer === 'help') {
-      const openList = reqs.filter(r => r.status === 'open');
-      const doneList = reqs.filter(r => r.status === 'done');
-      const shown = state.helpSubtab === 'open' ? openList : doneList;
-      container.innerHTML = `
-        <div class="drawer-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-            <strong style="font-size:15px;">Hulpvragen (${isVO ? 'Klas 3H2' : 'Groep 8B'})</strong>
-            <button style="font-size:12px;font-weight:700;color:var(--muted);" onclick="toggleTeacherDrawer(null)">Verbergen ×</button>
-          </div>
-          <div class="subtabs">
-            <button class="subtab ${state.helpSubtab === 'open' ? 'active' : ''}" onclick="state.helpSubtab='open';renderTeacher()">Openstaand (${openList.length})</button>
-            <button class="subtab ${state.helpSubtab === 'done' ? 'active' : ''}" onclick="state.helpSubtab='done';renderTeacher()">Opgepakt (${doneList.length})</button>
-          </div>
-          ${shown.length === 0 ? '<p style="font-size:13px;color:var(--muted);">Geen items in deze lijst.</p>' : shown.map(r => `
-            <div class="req-item">
-              <div class="req-top">
-                <div>
-                  <span class="req-name">${r.student}</span>
-                  <span class="pill coral" style="margin-left:6px;">${r.mood}</span>
-                </div>
-                <span class="req-meta">${r.time}</span>
-              </div>
-              <div class="req-meta"><strong>Onderwerp:</strong> ${r.topics.join(', ')} · <strong>Gesprek met:</strong> ${r.role}</div>
-              ${r.status === 'open'
-                ? `<button class="btn-check" onclick="toggleRequestStatus(${r.id})">✓ Markeer als opgepakt ("Dit is opgepakt")</button>`
-                : `<button class="btn-check done" onclick="toggleRequestStatus(${r.id})">✓ Opgepakt · Zet terug naar openstaand</button>`
-              }
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } else {
-      container.innerHTML = `
-        <div class="drawer-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-            <strong style="font-size:15px;">Positieve berichtjes van leerlingen</strong>
-            <button style="font-size:12px;font-weight:700;color:var(--muted);" onclick="toggleTeacherDrawer(null)">Verbergen ×</button>
-          </div>
-          ${notes.map(n => `
-            <div class="req-item">
-              <div class="req-top">
-                <span class="req-name">${n.student}</span>
-                <span class="req-meta">${n.time}</span>
-              </div>
-              <p style="font-size:13.5px;">"${n.text}"</p>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-  }
-
-  function toggleTeacherDrawer(which) {
-    state.teacherDrawer = state.teacherDrawer === which ? null : which;
-    renderTeacher();
-  }
-
-  function toggleRequestStatus(id) {
-    const list = state.helpRequests[state.level];
-    const item = list.find(r => r.id === id);
-    if (!item) return;
-    item.status = item.status === 'open' ? 'done' : 'open';
-    toast(item.status === 'done' ? 'Gemarkeerd als opgepakt!' : 'Teruggezet naar openstaand.');
-    renderAll();
-  }
-
-  function renderDirector() {
-    const isVO = state.level === 'vo';
-    document.getElementById('dir-scope-sub').textContent = isVO
-      ? '14 klassen · 382 leerlingen (geanonimiseerd)'
-      : '8 groepen · 204 leerlingen (geanonimiseerd)';
-
-    const grades = isVO
-      ? [{ name: 'Klas 1 (brugklas)', score: 3.3 }, { name: 'Klas 2', score: 3.1 }, { name: 'Klas 3', score: 3.0 }, { name: 'Bovenbouw', score: 3.2 }]
-      : [{ name: 'Groep 6', score: 3.4 }, { name: 'Groep 7', score: 3.2 }, { name: 'Groep 8', score: 3.1 }];
-    document.getElementById('director-grade-bars').innerHTML = grades.map(g => `
-      <div style="margin-bottom:11px;">
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:4px;">
-          <span>${g.name}</span><span>${g.score.toFixed(1)} / 4</span>
-        </div>
-        <div style="height:10px;background:var(--primary-soft);border-radius:999px;overflow:hidden;">
-          <div style="width:${(g.score / 4) * 100}%;height:100%;background:var(--primary);border-radius:999px;"></div>
-        </div>
-      </div>
-    `).join('');
-
-    const topics = isVO
-      ? [['Prestatiedruk & toetsen', 38], ['Vriendschappen', 24], ['Thuis', 18], ['Met mezelf', 12], ['Sfeer op school', 8]]
-      : [['Vriendschappen', 34], ['School', 27], ['Thuis', 19], ['Met mezelf', 14], ['Iets anders', 6]];
-    document.getElementById('director-topics').innerHTML = topics.map(([t, p]) => `
-      <div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px;">
-          <span>${t}</span><span>${p}%</span>
-        </div>
-        <div style="height:9px;background:var(--coral-soft);border-radius:999px;overflow:hidden;">
-          <div style="width:${p}%;height:100%;background:var(--accent-secondary);border-radius:999px;"></div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function renderAdmin() {
-    const isVO = state.level === 'vo';
-    const freqs = ['Wekelijks', 'Tweewekelijks', 'Maandelijks'];
-    document.getElementById('freq-group').innerHTML = freqs.map(f => `
-      <button class="freq-btn ${state.frequency === f ? 'active' : ''}" onclick="setFreq('${f}')">${f}</button>
-    `).join('');
-
-    document.getElementById('roles-list').innerHTML = state.roles.map(r => `
-      <div class="role-row">
-        <div>
-          <strong style="font-size:13.5px;">${isVO ? r.labelVO : r.labelPO}</strong>
-          <div style="font-size:11.5px;color:var(--muted);">${r.enabled ? 'Zichtbaar voor leerlingen bij vraag 3' : 'Uitgeschakeld op deze school'}</div>
-        </div>
-        <button class="switch ${r.enabled ? 'on' : ''}" aria-label="${isVO ? r.labelVO : r.labelPO}" onclick="toggleRole('${r.id}')"></button>
-      </div>
-    `).join('');
-
-    document.getElementById('csv-preview').innerHTML = `
-      <div class="csv-table-wrap">
-        <table>
-          <thead><tr><th>Naam</th><th>Rol</th><th>Klas / Groep</th></tr></thead>
-          <tbody>
-            ${state.csvRows.map(row => `<tr><td>${row.naam}</td><td>${row.rol}</td><td>${row.klas}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-
-    document.getElementById('avg-doc-grid').innerHTML = AVG_DOCS.map(d => `
-      <button class="doc-btn" onclick="openAvgDoc('${d.id}')">
-        <strong>${d.title}</strong>
-        <span>${d.sub} · Tik voor voorbeeld</span>
-      </button>
-    `).join('');
-  }
-
-  function setFreq(f) {
-    state.frequency = f;
-    toast(`Check-in frequentie ingesteld op: ${f}`);
-    renderAll();
-  }
-
-  function toggleRole(id) {
-    const r = state.roles.find(x => x.id === id);
-    if (!r) return;
-    r.enabled = !r.enabled;
-    const lbl = state.level === 'vo' ? r.labelVO : r.labelPO;
-    toast(`${lbl}: ${r.enabled ? 'ingeschakeld' : 'uitgeschakeld'} voor vraag 3`);
-    renderAll();
-  }
-
-  function handleCsvUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const lines = String(reader.result).trim().split(/\r?\n/).filter(Boolean);
-      const parsed = [];
-      lines.slice(1).forEach(line => {
-        const parts = line.split(/[;,]/).map(s => s.trim().replace(/^"|"$/g, ''));
-        if (parts[0]) parsed.push({ naam: parts[0], rol: parts[1] || 'Leerling', klas: parts[2] || '-' });
-      });
-      if (parsed.length) {
-        state.csvRows = parsed.slice(0, 12);
-        renderAdmin();
-        toast(`${parsed.length} rijen uit CSV geïmporteerd!`);
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function loadSampleCsv() {
-    state.csvRows = [
-      { naam: 'Sam de Vries', rol: 'Leerling', klas: 'Groep 8B' },
-      { naam: 'Isa Vermeer', rol: 'Leerling', klas: 'Groep 8B' },
-      { naam: 'Noah Kuiper', rol: 'Leerling', klas: 'Groep 8B' },
-      { naam: 'Sofie Hendriks', rol: 'Leerling', klas: 'Klas 3H2' },
-      { naam: 'Juf Eva Bakker', rol: 'Leraar', klas: 'Groep 8B' },
-      { naam: 'Mentor Thomas Jansen', rol: 'Mentor', klas: 'Klas 3H2' }
+  <script>
+    const SAMPLE_CSV = [
+      { id: "LL-101", naam: "Sophie van Dijk", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 11 },
+      { id: "LL-102", naam: "Sem de Vries", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 10 },
+      { id: "LL-103", naam: "Noor Bakker", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 11 },
+      { id: "LL-104", naam: "Levi Jansen", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 11 },
+      { id: "LL-105", naam: "Yara Meijer", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 10 },
+      { id: "LL-106", naam: "Mees Visser", groep: "Groep 7B", vo_klas: "Klas 2B", leeftijd: 11 }
     ];
-    renderAdmin();
-    toast('Voorbeeld-CSV met leerlingen en leraren geladen!');
-  }
 
-  function downloadSampleCsv() {
-    const csv = 'Naam;Rol;Klas\nSam de Vries;Leerling;Groep 8B\nIsa Vermeer;Leerling;Groep 8B\nJuf Eva Bakker;Leraar;Groep 8B\nMentor Thomas Jansen;Mentor;Klas 3H2\n';
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'seyou-voorbeeld-klassen.csv';
-    a.click();
-    toast('Voorbeeld-CSV gedownload.');
-  }
+    const state = {
+      level: "po",          // 'po' | 'vo'
+      tab: "student",       // 'student' | 'teacher' | 'director' | 'admin'
+      frequency: "Wekelijks",
+      welcomeVisible: true,
+      checkin: {
+        step: "q1",         // 'q1' | 'positive' | 'q2' | 'q3' | 'done'
+        mood: null,
+        topics: [],
+        talkWith: null,
+        posText: "",
+        skipped: false,
+        pupilName: "Sophie (fictief)"
+      },
+      teacherDrawer: null,  // null | 'help' | 'positive'
+      helpSubtab: "open",   // 'open' | 'done'
+      roles: [
+        { id: "teacher", poLabel: "Mijn juf of meester", voLabel: "Mijn mentor", enabled: true, locked: true },
+        { id: "confidant", poLabel: "De vertrouwenspersoon", voLabel: "De vertrouwenspersoon", enabled: true, locked: false },
+        { id: "ib", poLabel: "Intern begeleider (IB'er)", voLabel: "Zorgcoördinator", enabled: true, locked: false },
+        { id: "smw", poLabel: "Schoolmaatschappelijk werker", voLabel: "Schoolmaatschappelijk werker", enabled: false, locked: false }
+      ],
+      classStats: {
+        po: { className: "Groep 7B", totalPupils: 26, checkedIn: 23, positive: 17, attention: 4, skipped: 2, topics: { "Op school": 6, "Vrienden": 5, "Thuis": 3, "Bij mezelf": 4 } },
+        vo: { className: "Klas 2B", totalPupils: 28, checkedIn: 24, positive: 15, attention: 6, skipped: 3, topics: { "Op school": 9, "Toetsen / druk": 8, "Vrienden": 4, "Thuis": 3, "Bij mezelf": 5 } }
+      },
+      helpRequests: [
+        { id: 1, level: "po", naam: "Levi Jansen", mood: "Niet zo fijn", topics: ["Op school", "Vrienden"], talkWith: "Mijn juf of meester", time: "Vandaag · 09:12", status: "open" },
+        { id: 2, level: "po", naam: "Noor Bakker", mood: "Gaat wel", topics: ["Thuis"], talkWith: "De vertrouwenspersoon", time: "Gisteren · 14:20", status: "open" },
+        { id: 3, level: "po", naam: "Mees Visser", mood: "Gaat wel", topics: ["Bij mezelf"], talkWith: "Mijn juf of meester", time: "3 dagen geleden", status: "done" },
+        { id: 4, level: "vo", naam: "Yara Meijer", mood: "Niet zo fijn", topics: ["Toetsen / druk", "Bij mezelf"], talkWith: "Mijn mentor", time: "Vandaag · 10:05", status: "open" },
+        { id: 5, level: "vo", naam: "Sem de Vries", mood: "Gaat wel", topics: ["Thuis"], talkWith: "De vertrouwenspersoon", time: "Gisteren · 15:40", status: "open" }
+      ],
+      positiveNotes: [
+        { id: 101, level: "po", naam: "Sem de Vries", mood: "Helemaal top", note: "Ik heb voor het eerst zonder hulp een hele rekenopdracht afgemaakt!", time: "Vandaag · 09:04" },
+        { id: 102, level: "po", naam: "Yara Meijer", mood: "Best goed", note: "Het voetbaltoernooi in de pauze was super gezellig.", time: "Gisteren · 13:45" },
+        { id: 103, level: "vo", naam: "Sophie van Dijk", mood: "Best goed", note: "Fijn dat de uitleg bij wiskunde gisteren iets rustiger ging!", time: "Vandaag · 08:50" }
+      ],
+      csvRows: [...SAMPLE_CSV]
+    };
 
-  function renderAll() {
-    renderCheckin();
-    renderTeacher();
-    renderDirector();
-    renderAdmin();
-  }
+    const PO_MOODS = [
+      { key: "top", label: "Helemaal top", hint: "Ik voel me blij en energiek", type: "pos", color: "#2B7A67", face: "happy" },
+      { key: "goed", label: "Best goed", hint: "Het gaat eigenlijk prima vandaag", type: "pos", color: "#16685E", face: "smile" },
+      { key: "gaatwel", label: "Gaat wel", hint: "Een beetje mwah of rustig aan", type: "neg", color: "#C48A34", face: "neutral" },
+      { key: "nietzofijn", label: "Niet zo fijn", hint: "Ik zit ergens mee vandaag", type: "neg", color: "#D0634D", face: "sad" }
+    ];
 
-  renderAll();
-</script>
+    const VO_MOODS = [
+      { key: "top", label: "Zit lekker in mijn vel", hint: "Voelt goed en ontspannen", type: "pos" },
+      { key: "goed", label: "Gaat goed", hint: "Prima week tot nu toe", type: "pos" },
+      { key: "gaatwel", label: "Gaat wel / mwah", hint: "Er speelt iets of druk in mijn hoofd", type: "neg" },
+      { key: "nietzofijn", label: "Niet zo fijn", hint: "Voelt zwaar of ik zit ergens mee", type: "neg" }
+    ];
+
+    function moodSvg(face, color) {
+      const eyes = '<circle cx="14" cy="15" r="2.1" fill="' + color + '"/><circle cx="26" cy="15" r="2.1" fill="' + color + '"/>';
+      const mouthMap = {
+        happy: '<path d="M12 21 Q20 29 28 21" stroke="' + color + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
+        smile: '<path d="M13 22 Q20 27 27 22" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
+        neutral: '<line x1="14" y1="23" x2="26" y2="23" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>',
+        sad: '<path d="M13 26 Q20 20 27 26" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" fill="none"/>'
+      };
+      return '<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="' + color + '18"/>' + eyes + mouthMap[face] + '</svg>';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function dismissWelcome() {
+      state.welcomeVisible = false;
+      document.getElementById("welcome-strip").style.display = "none";
+    }
+
+    function setLevel(lv) {
+      state.level = lv;
+      document.documentElement.setAttribute("data-level", lv);
+      document.body.setAttribute("data-level", lv);
+      document.getElementById("btn-po").classList.toggle("active", lv === "po");
+      document.getElementById("btn-vo").classList.toggle("active", lv === "vo");
+      document.getElementById("brand-sub-text").textContent =
+        lv === "po" ? "Welzijnsmonitor · Basisschool (PO)" : "Welzijnsmonitor · Voortgezet onderwijs (VO)";
+      const teacherLbl = lv === "po" ? "Leraar" : "Mentor";
+      document.getElementById("nav-teacher-lbl").textContent = "2. " + teacherLbl;
+      document.getElementById("mob-teacher-lbl").innerHTML = "<span>2. " + teacherLbl + "</span>";
+      resetCheckin(true);
+      renderAll();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn, .nav-mob-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      ["student", "teacher", "director", "admin"].forEach(t => {
+        document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openPrivacyModal() {
+      const teacherWord = state.level === "po" ? "jouw eigen juf of meester" : "jouw mentor";
+      document.getElementById("modal-title").textContent = "Wie ziet jouw check-in?";
+      document.getElementById("modal-body").innerHTML = `
+        <div class="inset-box" style="margin-bottom:12px;">
+          <strong>1. Jouw klas blijft van jouw klas</strong>
+          <p style="margin:4px 0 0;color:var(--muted);">Alleen ${teacherWord} ziet als jij aangeeft iets te willen delen of even te willen praten. Andere leraren of klasgenoten zien dit nooit.</p>
+        </div>
+        <div class="inset-box" style="margin-bottom:12px;">
+          <strong>2. Directie ziet alleen anonieme cijfers</strong>
+          <p style="margin:4px 0 0;color:var(--muted);">De schooldirecteur kan alleen zien hoe het gemiddeld in klassen gaat (bijvoorbeeld of toetsdruk hoog is), nooit jouw naam.</p>
+        </div>
+        <div class="inset-box">
+          <strong>3. Niets invullen is altijd oké</strong>
+          <p style="margin:4px 0 0;color:var(--muted);">Met "Ik wil hier niets over zeggen" sla je gerust over. SeYou is er om jou te helpen, nooit als test of straf.</p>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function openAvgDoc(docKey) {
+      const docs = {
+        dpia: {
+          title: "DPIA & AVG Artikel 9-toetsing (voorbereiding)",
+          body: `<p>Welzijnsantwoorden van minderjarigen raken bijzondere persoonsgegevens (AVG Art. 9). Daarom hanteert SeYou strikte dataminimalisatie:</p>
+                 <ul><li>Geen medisch dossier of open dagboekopslag zonder doel;</li>
+                 <li>Alleen vluchtig signaal (schaal + onderwerpchip + praatwens);</li>
+                 <li>School blijft verwerkingsverantwoordelijke binnen het Privacyconvenant Onderwijs.</li></ul>`
+        },
+        vwo: {
+          title: "Verwerkersovereenkomst School × SeYou",
+          body: `<p>De school bepaalt bewaartermijnen, klassenindeling en welke rollen zichtbaar zijn. SeYou verwerkt gegevens uitsluitend op EU-servers in opdracht van het schoolbestuur, zonder commerciële doeleinden of AI-profilering.</p>`
+        },
+        ouders: {
+          title: "Ouderinformatie & Zorgprotocol",
+          body: `<p>Ouders ontvangen vooraf duidelijke uitleg over het wekelijkse/maandelijkse check-in moment, hoe privacy gewaarborgd blijft en bij wie leerlingen laagdrempelig terechtkunnen op school.</p>`
+        }
+      };
+      const d = docs[docKey];
+      document.getElementById("modal-title").textContent = d.title;
+      document.getElementById("modal-body").innerHTML = d.body;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    // ============ CHECK-IN LOGICA (TAB 1) ============
+    function resetCheckin(silent) {
+      state.checkin = {
+        step: "q1",
+        mood: null,
+        topics: [],
+        talkWith: null,
+        posText: "",
+        skipped: false,
+        pupilName: state.level === "po" ? "Sophie van Dijk (fictief)" : "Lucas Vermeer (fictief)"
+      };
+      if (!silent) renderCheckin();
+    }
+
+    function renderCheckin() {
+      const c = state.checkin;
+      const isPO = state.level === "po";
+      const teacherRole = isPO ? "juf of meester" : "mentor";
+      const card = document.getElementById("checkin-card");
+
+      const stepIdx = c.step === "q1" ? 1 : (c.step === "q2" || c.step === "positive") ? 2 : 3;
+      const dotsHtml = `
+        <div class="step-dots" aria-label="Voortgang">
+          <span class="step-dot ${stepIdx === 1 ? "active" : stepIdx > 1 ? "done" : ""}"></span>
+          <span class="step-dot ${stepIdx === 2 ? "active" : stepIdx > 2 ? "done" : ""}"></span>
+          <span class="step-dot ${stepIdx === 3 ? "active" : ""}"></span>
+        </div>
+      `;
+
+      const topBar = `
+        <div class="checkin-top">
+          ${dotsHtml}
+          <button class="privacy-trigger" onclick="openPrivacyModal()">Wie ziet dit?</button>
+        </div>
+      `;
+
+      if (c.step === "q1") {
+        const list = isPO ? PO_MOODS : VO_MOODS;
+        const heading = isPO ? "Hoi! Hoe voel jij je vandaag?" : "Check-in · Hoe zit je er vandaag bij?";
+        const sub = isPO
+          ? "Klik wat bij jou past. Je hoeft niets goed of fout te antwoorden."
+          : `Kort moment voor jezelf (${state.frequency.toLowerCase()}). Alleen zichtbaar voor jou en eventueel je ${teacherRole}.`;
+
+        card.innerHTML = `
+          ${topBar}
+          <span class="kicker">Vraag 1 van 3 · ${isPO ? "Basisschool" : "Voortgezet onderwijs"}</span>
+          <h1 class="card-title">${heading}</h1>
+          <p class="card-sub">${sub}</p>
+          <div class="mood-grid">
+            ${list.map(m => `
+              <button class="mood-card ${isPO ? "" : "vo-mode"}" onclick="selectMood('${m.key}')">
+                ${isPO ? `<div class="mood-emoji">${moodSvg(m.face, m.color)}</div>` : ""}
+                <div>
+                  <span class="mood-label">${m.label}</span>
+                  <span class="mood-hint">${m.hint}</span>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+          <div class="skip-row">
+            <button class="btn btn-ghost btn-sm" onclick="skipCheckin()">Ik wil hier niets over zeggen</button>
+            <span style="font-size:12px;color:var(--muted);">Ritme: ${state.frequency}</span>
+          </div>
+        `;
+      } else if (c.step === "positive") {
+        const chips = isPO
+          ? ["Leuke pauze gehad", "Trots op mezelf", "Gezellig thuis", "Iets leuks te vieren"]
+          : ["Goed gevoel na toets", "Fijne sfeer in de les", "Iets leuks bereikt", "Gewoon lekker rustig"];
+        card.innerHTML = `
+          ${topBar}
+          <span class="kicker">Fijn om te horen · ${c.mood.label}</span>
+          <h1 class="card-title">Is er iets leuks dat je met je ${teacherRole} wilt delen?</h1>
+          <p class="card-sub">Hoewel niet alles over problemen gaat, vinden leraren het vaak mooi om te weten wat goed gaat.</p>
+          <div class="chip-group">
+            ${chips.map(txt => `<button class="chip" onclick="usePosSuggestion('${txt.replace(/'/g, "\\'")}')">${txt}</button>`).join("")}
+          </div>
+          <textarea id="pos-note-input" rows="3" placeholder="Typ eventueel een kort berichtje (mag ook leeg blijven)...">${c.posText}</textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <button class="btn btn-primary" onclick="finishPositive(true)">Verstuur naar mijn ${teacherRole}</button>
+            <button class="btn btn-outline" onclick="finishPositive(false)">Nee hoor, zo is het goed</button>
+            <button class="btn btn-ghost" onclick="backToStep1()">Terug</button>
+          </div>
+        `;
+      } else if (c.step === "q2") {
+        const topics = isPO
+          ? ["Op school", "Thuis", "Vrienden", "Bij mezelf", "Iets anders"]
+          : ["Op school", "Toetsen / druk", "Vrienden", "Thuis", "Bij mezelf", "Iets anders"];
+        card.innerHTML = `
+          ${topBar}
+          <span class="kicker">Vraag 2 van 3 · Even stilstaan</span>
+          <h1 class="card-title">Waar heeft het vooral mee te maken?</h1>
+          <p class="card-sub">Kies één of meerdere onderwerpen. Zo hoeft er niet direct een groot gesprek, maar begrijpen we je wel beter.</p>
+          <div class="chip-group">
+            ${topics.map(t => `
+              <button class="chip ${c.topics.includes(t) ? "selected" : ""}" onclick="toggleTopic('${t}')">${t}</button>
+            `).join("")}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+            <button class="btn btn-primary" onclick="goStep3()">Verder naar vraag 3</button>
+            <button class="btn btn-ghost" onclick="goStep3(true)">Ik zeg dit liever niet</button>
+            <button class="btn btn-ghost" onclick="backToStep1()">Terug</button>
+          </div>
+        `;
+      } else if (c.step === "q3") {
+        const activeRoles = state.roles.filter(r => r.enabled);
+        card.innerHTML = `
+          ${topBar}
+          <span class="kicker">Vraag 3 van 3 · Drempel verlagen</span>
+          <h1 class="card-title">Wil je er met iemand over praten?</h1>
+          <p class="card-sub">Een kort gesprekje van 5 minuten lucht vaak al enorm op. Jij kiest zelf met wie (of liever niet).</p>
+          <div class="talk-list">
+            ${activeRoles.map(r => {
+              const lbl = isPO ? r.poLabel : r.voLabel;
+              return `
+                <button class="talk-option primary-choice" onclick="finishNegative('${lbl.replace(/'/g, "\\'")}', true)">
+                  <span><strong>Ja, graag:</strong> ${lbl}</span>
+                  <span class="pill-badge pill-coral">Verzoek sturen</span>
+                </button>
+              `;
+            }).join("")}
+            <button class="talk-option" onclick="finishNegative('Ik kan bij iemand anders terecht', false)">
+              <span>Nee, ik kan bij iemand anders terecht (bijv. thuis of vriend)</span>
+            </button>
+            <button class="talk-option" onclick="finishNegative('Nu niet nodig', false)">
+              <span>Nee, het hoeft nu even niet</span>
+            </button>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="state.checkin.step='q2';renderCheckin();">Terug</button>
+        `;
+      } else if (c.step === "done") {
+        card.innerHTML = `
+          <div class="inset-box" style="text-align:center;padding:28px 20px;">
+            <div style="width:58px;height:58px;margin:0 auto 14px;border-radius:18px;background:var(--petrol);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:26px;font-weight:900;">✓</div>
+            <span class="kicker">Check-in opgeslagen</span>
+            <h1 class="card-title" style="margin-bottom:8px;">Dank je wel voor je check-in!</h1>
+            <p class="card-sub" style="margin:0 auto 18px;">
+              ${c.skipped
+                ? "Helemaal prima dat je dit even oversloeg. Tot de volgende check-in!"
+                : c.talkWith && c.mood?.type === "neg" && !c.talkWith.startsWith("Ik kan") && !c.talkWith.startsWith("Nu niet")
+                  ? `Je verzoek staat nu veilig in het verborgen scherm bij <strong>${c.talkWith}</strong> (kijk live op Tab 2!).`
+                  : "Fijn dat je even de tijd nam. Alles staat netjes bijgewerkt in de dashboards."}
+            </p>
+            <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
+              <button class="btn btn-primary" onclick="setTab('teacher')">Bekijk direct bij ${isPO ? "Leraar" : "Mentor"} (Tab 2)</button>
+              <button class="btn btn-outline" onclick="resetCheckin()">Nieuwe check-in testen</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectMood(key) {
+      const list = state.level === "po" ? PO_MOODS : VO_MOODS;
+      const found = list.find(m => m.key === key);
+      state.checkin.mood = found;
+      state.checkin.skipped = false;
+      state.checkin.step = found.type === "pos" ? "positive" : "q2";
+      renderCheckin();
+    }
+
+    function skipCheckin() {
+      state.checkin.skipped = true;
+      state.checkin.step = "done";
+      const stats = state.classStats[state.level];
+      stats.checkedIn += 1;
+      stats.skipped += 1;
+      renderTeacher();
+      renderDirector();
+      renderCheckin();
+      showToast("Check-in overgeslagen — geteld in klasoverzicht");
+    }
+
+    function backToStep1() {
+      state.checkin.step = "q1";
+      renderCheckin();
+    }
+
+    function usePosSuggestion(text) {
+      const input = document.getElementById("pos-note-input");
+      if (input) input.value = text;
+      state.checkin.posText = text;
+    }
+
+    function finishPositive(sendMessage) {
+      const input = document.getElementById("pos-note-input");
+      const text = input ? input.value.trim() : "";
+      const stats = state.classStats[state.level];
+      stats.checkedIn += 1;
+      stats.positive += 1;
+      if (sendMessage && text) {
+        state.positiveNotes.unshift({
+          id: Date.now(),
+          level: state.level,
+          naam: state.checkin.pupilName,
+          mood: state.checkin.mood.label,
+          note: text,
+          time: "Zojuist (live)"
+        });
+        showToast("Positief berichtje staat klaar bij Leraar/Mentor!");
+      } else {
+        showToast("Check-in opgeslagen in klasstatistiek!");
+      }
+      state.checkin.step = "done";
+      renderTeacher();
+      renderDirector();
+      renderCheckin();
+    }
+
+    function toggleTopic(t) {
+      const arr = state.checkin.topics;
+      const idx = arr.indexOf(t);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(t);
+      renderCheckin();
+    }
+
+    function goStep3(skipTopics) {
+      if (skipTopics) state.checkin.topics = ["Zeg ik liever niet"];
+      else if (state.checkin.topics.length === 0) state.checkin.topics = ["Niet gespecificeerd"];
+      state.checkin.step = "q3";
+      renderCheckin();
+    }
+
+    function finishNegative(talkChoice, isHelpRequest) {
+      state.checkin.talkWith = talkChoice;
+      const stats = state.classStats[state.level];
+      stats.checkedIn += 1;
+      stats.attention += 1;
+      state.checkin.topics.forEach(tp => {
+        if (stats.topics[tp] !== undefined) stats.topics[tp] += 1;
+      });
+      if (isHelpRequest) {
+        state.helpRequests.unshift({
+          id: Date.now(),
+          level: state.level,
+          naam: state.checkin.pupilName,
+          mood: state.checkin.mood.label,
+          topics: [...state.checkin.topics],
+          talkWith: talkChoice,
+          time: "Zojuist (live)",
+          status: "open"
+        });
+        showToast("Hulpvraag veilig toegevoegd aan verborgen sectie!");
+      } else {
+        showToast("Signaal geteld zonder naam bij de leraar.");
+      }
+      state.checkin.step = "done";
+      renderTeacher();
+      renderDirector();
+      renderCheckin();
+    }
+
+    // ============ TAB 2: LERAAR / MENTOR ============
+    function renderTeacher() {
+      const lv = state.level;
+      const isPO = lv === "po";
+      const stats = state.classStats[lv];
+      const reqs = state.helpRequests.filter(r => r.level === lv);
+      const openReqs = reqs.filter(r => r.status === "open");
+      const doneReqs = reqs.filter(r => r.status === "done");
+      const posNotes = state.positiveNotes.filter(n => n.level === lv);
+
+      const maxTopic = Math.max(...Object.values(stats.topics), 1);
+      const drawer = state.teacherDrawer;
+
+      let drawerHtml = "";
+      if (drawer === "help") {
+        const list = state.helpSubtab === "open" ? openReqs : doneReqs;
+        drawerHtml = `
+          <div class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <span class="kicker">Privé geopend · Alleen ${stats.className}</span>
+                <h2 style="margin:0;font-size:20px;">Individuele hulpvragen (${list.length})</h2>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm ${state.helpSubtab === "open" ? "btn-coral" : "btn-ghost"}" onclick="state.helpSubtab='open';renderTeacher();">Open (${openReqs.length})</button>
+                <button class="btn btn-sm ${state.helpSubtab === "done" ? "btn-primary" : "btn-ghost"}" onclick="state.helpSubtab='done';renderTeacher();">Opgepakt (${doneReqs.length})</button>
+                <button class="btn btn-sm btn-outline" onclick="toggleTeacherDrawer('help')">Verberg weer</button>
+              </div>
+            </div>
+            <div class="drawer-list">
+              ${list.length === 0 ? `<div class="inset-box">Geen hulpvragen in dit tabblad.</div>` : list.map(r => `
+                <div class="request-item ${r.status === "done" ? "resolved" : ""}">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                      <strong style="font-size:15.5px;">${r.naam}</strong>
+                      <span class="pill-badge pill-coral">${r.mood}</span>
+                      <span style="font-size:12px;color:var(--muted);">${r.time}</span>
+                    </div>
+                    <div style="font-size:13.5px;color:var(--muted);">
+                      Onderwerp: <strong>${r.topics.join(", ")}</strong> · Wil graag praten met: <strong>${r.talkWith}</strong>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm ${r.status === "open" ? "btn-primary" : "btn-ghost"}" onclick="toggleRequestStatus(${r.id})">
+                    ${r.status === "open" ? "Markeer als opgepakt" : "Zet terug op open"}
+                  </button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (drawer === "positive") {
+        drawerHtml = `
+          <div class="card card-featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <span class="kicker">Lichtpuntjes uit ${stats.className}</span>
+                <h2 style="margin:0;font-size:20px;">Positieve berichtjes (${posNotes.length})</h2>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="toggleTeacherDrawer('positive')">Verberg weer</button>
+            </div>
+            <div class="drawer-list">
+              ${posNotes.map(n => `
+                <div class="request-item">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                      <strong>${n.naam}</strong>
+                      <span class="pill-badge pill-ok">${n.mood}</span>
+                      <span style="font-size:12px;color:var(--muted);">${n.time}</span>
+                    </div>
+                    <p style="margin:0;font-size:14px;">“${n.note}”</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("view-teacher").innerHTML = `
+        <div class="card">
+          <span class="kicker">${isPO ? "Leraaromgeving" : "Mentoromgeving"} · Alleen ${stats.className}</span>
+          <h1 class="card-title">Klasoverzicht ${stats.className}</h1>
+          <p class="card-sub">Rustig en privacyveilig: namen en hulpvragen zijn bewust afgeschermd achter één klik, voor als je scherm voor de klas nog openstaat.</p>
+
+          <div class="grid-4" style="margin-top:18px;">
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Check-ins gedaan</div>
+              <div class="kpi-val tabular">${stats.checkedIn}/${stats.totalPupils}</div>
+              <div class="kpi-sub">Ritme: ${state.frequency}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Zit lekker / positief</div>
+              <div class="kpi-val tabular" style="color:var(--sage-ok);">${stats.positive}</div>
+              <div class="kpi-sub">${Math.round((stats.positive / stats.checkedIn) * 100)}% van check-ins</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Aandachtspunt / mwah</div>
+              <div class="kpi-val tabular" style="color:var(--coral-dark);">${stats.attention}</div>
+              <div class="kpi-sub">Signaal voor klas of gesprek</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Niet ingevuld</div>
+              <div class="kpi-val tabular" style="color:var(--muted);">${stats.skipped}</div>
+              <div class="kpi-sub">Bewuste keuze leerling</div>
+            </div>
+          </div>
+
+          <div class="gate-grid">
+            <button id="gate-help" class="gate-btn ${drawer === "help" ? "open" : ""}" onclick="toggleTeacherDrawer('help')">
+              <div class="gate-head">
+                <span class="gate-title">Verborgen hulpvragen</span>
+                <span id="badge-help-open" class="pill-badge pill-coral">${openReqs.length} open</span>
+              </div>
+              <p style="margin:0;font-size:13.5px;color:var(--muted);">Klik bewust om te openen als er geen leerlingen meekijken. Je ziet wie even wil praten en vinkt 'Opgepakt' af.</p>
+            </button>
+
+            <button id="gate-pos" class="gate-btn ${drawer === "positive" ? "open" : ""}" onclick="toggleTeacherDrawer('positive')">
+              <div class="gate-head">
+                <span class="gate-title">Positieve berichtjes</span>
+                <span id="badge-pos-count" class="pill-badge pill-ok">${posNotes.length} nieuw</span>
+              </div>
+              <p style="margin:0;font-size:13.5px;color:var(--muted);">Mooie verhalen en successen die leerlingen graag met je willen delen.</p>
+            </button>
+          </div>
+        </div>
+        ${drawerHtml}
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:18px;">Wat speelt er in ${stats.className} (thema’s zonder namen)</h2>
+          <div class="inset-box">
+            ${Object.entries(stats.topics).map(([name, val]) => `
+              <div class="bar-row">
+                <span>${name}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.round((val / maxTopic) * 100)}%"></div></div>
+                <strong class="tabular" style="text-align:right;color:var(--petrol-dark);">${val}×</strong>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTeacherDrawer(name) {
+      state.teacherDrawer = state.teacherDrawer === name ? null : name;
+      renderTeacher();
+    }
+
+    function toggleRequestStatus(id) {
+      const req = state.helpRequests.find(r => r.id === id);
+      if (!req) return;
+      req.status = req.status === "open" ? "done" : "open";
+      showToast(req.status === "done" ? "Hulpvraag afgevinkt als opgepakt!" : "Hulpvraag weer open gezet.");
+      renderTeacher();
+      renderDirector();
+    }
+
+    // ============ TAB 3: DIRECTIE & VERTROUWENSPERSOON ============
+    function renderDirector() {
+      const isPO = state.level === "po";
+      const stats = state.classStats[state.level];
+      const pctParticipation = Math.round((stats.checkedIn / stats.totalPupils) * 100);
+      const classes = isPO
+        ? [
+            { naam: "Groep 5A", score: 86, stress: "Laag", oppak: "100%" },
+            { naam: "Groep 6A", score: 81, stress: "Laag", oppak: "100%" },
+            { naam: "Groep 7B (actief)", score: Math.round((stats.positive / stats.checkedIn) * 100), stress: "Vrienden", oppak: "89%" },
+            { naam: "Groep 8A", score: 74, stress: "Cito / overstap", oppak: "95%" }
+          ]
+        : [
+            { naam: "Leerjaar 1", score: 79, stress: "Wennen", oppak: "94%" },
+            { naam: "Leerjaar 2 · Klas 2B", score: Math.round((stats.positive / stats.checkedIn) * 100), stress: "Toetsen / druk", oppak: "88%" },
+            { naam: "Leerjaar 3", score: 71, stress: "Profielkeuze", oppak: "92%" },
+            { naam: "Leerjaar 4 (examen)", score: 66, stress: "Examenstress", oppak: "96%" }
+          ];
+
+      const confidantOpen = state.helpRequests.filter(r => r.level === state.level && r.status === "open" && r.talkWith.toLowerCase().includes("vertrouwenspersoon")).length;
+
+      document.getElementById("view-director").innerHTML = `
+        <div class="card card-featured">
+          <span class="kicker">100% Geanonimiseerd · Geen leerlingnamen</span>
+          <h1 class="card-title">Directie &amp; Schoolwelzijn Overzicht (${isPO ? "Basisschool" : "VO-school"})</h1>
+          <p class="card-sub">Schoolbestuur en directie zien trends op klas- en schoolniveau (zoals pesten, groepssfeer of toetsdruk) zonder ooit op een individuele leerlingnaam te kunnen klikken.</p>
+
+          <div class="grid-4" style="margin-top:18px;">
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Deelname schoolbreed</div>
+              <div class="kpi-val tabular">${pctParticipation}%</div>
+              <div class="kpi-sub">Vrijwillige check-ins</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Zit goed in vel</div>
+              <div class="kpi-val tabular" style="color:var(--sage-ok);">77%</div>
+              <div class="kpi-sub">Laatste 4 weken stabiel</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Signalen opgepakt (&lt;48u)</div>
+              <div class="kpi-val tabular">93%</div>
+              <div class="kpi-sub">Door docent of vertrouwenspersoon</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Open · Vertrouwenspersoon</div>
+              <div class="kpi-val tabular" style="color:var(--coral-dark);">${confidantOpen}</div>
+              <div class="kpi-sub">Direct toegewezen aan rol</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="margin:0 0 12px;font-size:19px;">Welbevinden per bouw / leerjaar (anoniem)</h2>
+            ${classes.map(cl => `
+              <div class="bar-row">
+                <span><strong>${cl.naam}</strong></span>
+                <div class="bar-track"><div class="bar-fill" style="width:${cl.score}%"></div></div>
+                <strong class="tabular" style="text-align:right;color:var(--petrol-dark);">${cl.score}%</strong>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 12px;font-size:19px;">Beleidssignalen &amp; preventiewaarde</h2>
+            <div class="inset-box" style="margin-bottom:10px;">
+              <strong>Waar schuurt het nu schoolbreed?</strong>
+              <p style="margin:4px 0 0;color:var(--muted);">${isPO ? "In groep 8 piekt spanning rond de doorstroom naar de brugklas; een klassengesprek verlaagt dit direct." : "In leerjaar 2 en 4 zie je pieken rond toetsweken — mentors passen het studierooster eerder aan."}</p>
+            </div>
+            <div class="inset-box">
+              <strong>Gemeente &amp; zorgketen</strong>
+              <p style="margin:4px 0 0;color:var(--muted);">Door wekelijks signaleren hoeft niet elk kind door naar kostbare jeugdhulp: erkenning en een 5-minutengesprek zijn vaak genoeg.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============ TAB 4: BEHEER & AVG ============
+    function renderAdmin() {
+      const freqs = ["Wekelijks", "Tweewekelijks", "Maandelijks"];
+      document.getElementById("view-admin").innerHTML = `
+        <div class="card card-featured">
+          <span class="kicker">Schoolbeheer · Live gesynchroniseerd met Leerling-tab</span>
+          <h1 class="card-title">Instellingen, Rollen &amp; AVG-borging</h1>
+          <p class="card-sub">Pas de check-infrequentie of gesprekspartners aan en bekijk direct hoe Vraag 3 op het leerlingscherm (Tab 1) meeverandert.</p>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div>
+              <h3 style="margin:0 0 10px;font-size:16px;">1. Check-in frequentie</h3>
+              <div class="chip-group" style="margin-top:0;">
+                ${freqs.map(f => `
+                  <button class="chip ${state.frequency === f ? "selected" : ""}" onclick="setFreq('${f}')">${f}</button>
+                `).join("")}
+              </div>
+
+              <h3 style="margin:18px 0 10px;font-size:16px;">2. Actieve gesprekspartners (Vraag 3)</h3>
+              ${state.roles.map(r => `
+                <div class="toggle-row">
+                  <div>
+                    <strong>${state.level === "po" ? r.poLabel : r.voLabel}</strong>
+                    <div style="font-size:12px;color:var(--muted);">${r.locked ? "Vaste basisrol binnen de klas" : "Zichtbaar in keuzelijst van leerlingen"}</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" ${r.enabled ? "checked" : ""} ${r.locked ? "disabled" : ""} onchange="toggleRole('${r.id}')" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              `).join("")}
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 10px;font-size:16px;">3. AVG &amp; Juridisch Dossier</h3>
+              <div class="inset-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div><strong>DPIA &amp; Art. 9 AVG-toetsing</strong><div style="font-size:12px;color:var(--muted);">Dataminimalisatie &amp; leerlingprivacy</div></div>
+                <button class="btn btn-outline btn-sm" onclick="openAvgDoc('dpia')">Bekijk</button>
+              </div>
+              <div class="inset-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div><strong>Verwerkersovereenkomst</strong><div style="font-size:12px;color:var(--muted);">Conform Privacyconvenant Onderwijs</div></div>
+                <button class="btn btn-outline btn-sm" onclick="openAvgDoc('vwo')">Bekijk</button>
+              </div>
+              <div class="inset-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div><strong>Oudervoorlichting &amp; Protocol</strong><div style="font-size:12px;color:var(--muted);">Transparantie richting gezin</div></div>
+                <button class="btn btn-outline btn-sm" onclick="openAvgDoc('ouders')">Bekijk</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <span class="kicker">Klasimport zonder complexe LVS-koppeling in fase 1</span>
+              <h2 style="margin:0;font-size:20px;">Leerlingenlijst (CSV-upload)</h2>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                CSV kiezen <input type="file" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)" />
+              </label>
+              <button class="btn btn-ghost btn-sm" onclick="downloadSampleCsv()">Voorbeeld-CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="loadSampleCsv()">Fictieve klas resetten</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Code</th><th>Naam (fictief)</th><th>Klas</th><th>Leeftijd</th></tr></thead>
+              <tbody>
+                ${state.csvRows.map(row => `
+                  <tr>
+                    <td class="tabular">${row.id}</td>
+                    <td><strong>${row.naam}</strong></td>
+                    <td>${state.level === "po" ? row.groep : row.vo_klas}</td>
+                    <td class="tabular">${row.leeftijd} jr</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setFreq(freq) {
+      state.frequency = freq;
+      renderAdmin();
+      renderCheckin();
+      renderTeacher();
+      showToast("Frequentie aangepast naar: " + freq);
+    }
+
+    function toggleRole(id) {
+      const r = state.roles.find(x => x.id === id);
+      if (r && !r.locked) r.enabled = !r.enabled;
+      renderAdmin();
+      renderCheckin();
+      showToast("Gesprekspartners bijgewerkt in Leerling Vraag 3!");
+    }
+
+    function handleCsvUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result).trim().split(/\r?\n/).slice(1);
+        const parsed = lines.map((line, i) => {
+          const cols = line.split(/[;,]/).map(s => s.trim());
+          return {
+            id: cols[0] || "LL-" + (200 + i),
+            naam: cols[1] || "Nieuwe leerling " + (i + 1),
+            groep: cols[2] || "Groep 7B",
+            vo_klas: cols[2] || "Klas 2B",
+            leeftijd: Number(cols[3]) || 11
+          };
+        }).filter(x => x.naam);
+        if (parsed.length) {
+          state.csvRows = parsed;
+          renderAdmin();
+          showToast(parsed.length + " leerlingen ingelezen uit CSV!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleCsv() {
+      state.csvRows = [...SAMPLE_CSV];
+      renderAdmin();
+      showToast("Fictieve voorbeeldklas hersteld.");
+    }
+
+    function downloadSampleCsv() {
+      const content = "Code;Naam;Klas;Leeftijd\nLL-101;Sophie van Dijk;Groep 7B;11\nLL-102;Sem de Vries;Groep 7B;10\nLL-103;Noor Bakker;Groep 7B;11\n";
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "seyou-voorbeeldklas.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderCheckin();
+      renderTeacher();
+      renderDirector();
+      renderAdmin();
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
